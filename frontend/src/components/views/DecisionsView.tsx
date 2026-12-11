@@ -191,16 +191,16 @@ export function DecisionsView({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[var(--border)] pb-3">
+      <header className="supply-card flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
         <div>
-          <h1 className="text-lg font-semibold tracking-tight">Decision Review Queue</h1>
-          <p className="text-xs text-[var(--ink-muted)]">
+          <h1 className="text-lg font-bold tracking-tight text-[var(--ink)]">Decision Review Queue</h1>
+          <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
             MILP-computed alternatives beside constraint evidence. Manager approval required above ₹1,00,000.
           </p>
         </div>
         {governance && (
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            <div className="border border-[var(--border)] bg-[var(--bg-panel)] px-2.5 py-1 font-mono-tabular">
+          <div className="flex flex-wrap items-center gap-2.5 text-xs">
+            <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 font-mono-tabular font-medium text-[var(--ink)]">
               Balanced weights: Cost {(governance.preferences.w_cost * 100).toFixed(0)}% · Service{" "}
               {(governance.preferences.w_service * 100).toFixed(0)}% · CO₂e{" "}
               {(governance.preferences.w_co2 * 100).toFixed(0)}%
@@ -212,7 +212,7 @@ export function DecisionsView({
                 await loadDecisionsData();
                 await onRefreshAll();
               }}
-              className="border border-[var(--border)] px-2 py-1 text-[11px] hover:border-[var(--petrol)]"
+              className="rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-panel)] px-3 py-1.5 text-[11px] font-semibold text-[var(--ink)] hover:border-[var(--petrol)] hover:text-[var(--petrol)]"
             >
               Reset learned weights
             </button>
@@ -456,7 +456,7 @@ export function DecisionsView({
               );
               if (!primaryOpt) return null;
               return (
-                <div className="sticky bottom-2 z-10 flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-panel)] px-4 py-2.5 text-xs">
+                <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#1D5CE6]/30 bg-[var(--bg-panel)] px-4 py-3 text-xs shadow-xl ring-1 ring-black/5">
                   <div>
                     <span className="font-semibold text-[var(--ink)]">Top feasible candidate:</span>{" "}
                     <span className="font-mono-tabular text-[var(--petrol)]">{primaryOpt.option_label}</span>{" "}
@@ -581,7 +581,7 @@ export function DecisionsView({
       )}
 
       {/* Recorded Decisions Queue & Immutable Decision Log */}
-      <section className="border border-[var(--border)] bg-[var(--bg-panel)]">
+      <section className="supply-card overflow-hidden">
         <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
           <div className="flex items-center gap-2 text-sm font-semibold">
             <History className="h-4 w-4 text-[var(--petrol)]" />

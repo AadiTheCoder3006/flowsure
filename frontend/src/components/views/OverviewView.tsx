@@ -121,7 +121,7 @@ export function OverviewView({
   if (simulation.workspace_stage === "empty") {
     return (
       <div className="mx-auto max-w-3xl space-y-6 py-4">
-        <header className="border-b border-[var(--border)] pb-5">
+        <header className="supply-card p-5">
           <div className="font-mono-tabular text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
             Workspace ready · Dataset {simulation.dataset_version}
           </div>

@@ -351,7 +351,7 @@ export function RelayApp() {
     <TubesBackground enableClickInteraction className="flex min-h-screen w-full max-w-[100vw] flex-col">
     <div className="flex min-h-screen w-full max-w-[100vw] flex-col overflow-x-clip text-[var(--ink)]">
       {/* 64px Translucent Midnight Top Bar */}
-      <header className="no-print pointer-events-auto flex h-16 shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-[#081226]/82 px-4 text-xs text-white backdrop-blur-md sm:px-6">
+      <header className="no-print pointer-events-auto flex h-16 shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-[#081226]/85 px-4 text-xs text-white backdrop-blur-md sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
@@ -439,7 +439,7 @@ export function RelayApp() {
       </header>
 
       {/* Sub-header Bar */}
-      <div className="no-print pointer-events-auto flex flex-wrap items-center justify-between gap-2 border-b border-white/20 bg-white/85 px-4 py-2 text-xs backdrop-blur-md dark:border-white/10 dark:bg-[#0D1730]/82 sm:px-6">
+      <div className="no-print pointer-events-auto flex flex-wrap items-center justify-between gap-2 border-b border-white/20 bg-white/95 px-4 py-2 text-xs text-[#0F1D36] backdrop-blur-md dark:border-white/10 dark:bg-[#0D1730]/90 dark:text-slate-100 sm:px-6">
         <div className="flex flex-wrap items-center gap-2.5">
           {user ? (
             user.is_demo_org ? (
@@ -675,7 +675,7 @@ export function RelayApp() {
 
       {/* Main Layout: Midnight Left Sidebar + Frosted Right Workspace */}
       <div className="flex min-w-0 w-full flex-1">
-        <aside className="no-print pointer-events-auto z-20 hidden w-[232px] shrink-0 flex-col justify-between overflow-y-auto border-r border-white/10 bg-[#091326]/82 backdrop-blur-md md:sticky md:top-0 md:flex md:h-screen">
+        <aside className="no-print pointer-events-auto z-20 hidden w-[232px] shrink-0 flex-col justify-between overflow-y-auto border-r border-white/10 bg-[#091326]/85 backdrop-blur-md md:sticky md:top-0 md:flex md:h-screen">
           <div className="min-h-0 flex-1 overflow-y-auto pb-2">
             <nav aria-label="Primary navigation" className="space-y-1 p-3 pb-1">
               {navItems.map((item) => {
@@ -734,7 +734,7 @@ export function RelayApp() {
         </aside>
 
         <main className="relative min-w-0 flex-1 p-3 sm:p-5">
-          <div className="pointer-events-auto relative z-10 min-h-full rounded-[18px] border border-white/40 bg-[#F4F7FC]/78 p-4 shadow-xl backdrop-blur-md dark:border-white/15 dark:bg-[#081022]/68 sm:p-5">
+          <div className="tubes-main-glass pointer-events-auto relative z-10 min-h-full rounded-[18px] border border-white/15 p-4 shadow-2xl sm:p-5">
           {nav === "notebook" && user?.role !== "supplier" ? (
             <div className="flex min-w-0 items-start gap-5">
               <div className="min-w-0 flex-1">

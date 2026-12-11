@@ -7,7 +7,7 @@
   --bg-elevated: #E3ECF8;
   --bg-panel: #FFFFFF;
   --ink: #0F1D36;
-  --ink-muted: #5A6B86;
+  --ink-muted: #475569;
   --border: #DCE5F2;
   --border-strong: #C5D3E8;
   --petrol: #1D5CE6;
@@ -29,7 +29,7 @@ html.dark {
   --bg-elevated: #0F1C36;
   --bg-panel: #132240;
   --ink: #EEF4FF;
-  --ink-muted: #98ABC9;
+  --ink-muted: #A8BBD8;
   --border: #1F3256;
   --border-strong: #2E4775;
   --petrol: #4B8BFF;
@@ -55,15 +55,51 @@ body {
 }
 
 .supply-card {
-  background-color: rgba(255, 255, 255, 0.94);
+  background-color: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(8px);
   border: 1px solid var(--border);
   border-radius: 14px;
-  box-shadow: var(--card-shadow);
+  box-shadow: 0 8px 28px rgba(4, 9, 24, 0.24);
+  color: var(--ink);
 }
 
 html.dark .supply-card {
-  background-color: rgba(19, 34, 64, 0.88);
+  background-color: rgba(19, 34, 64, 0.9);
+  color: var(--ink);
+}
+
+.workbench-hero,
+article {
+  color: var(--ink);
+}
+
+.tubes-main-glass {
+  background: rgba(6, 12, 29, 0.52);
+  backdrop-filter: blur(3px);
+}
+
+/* Clean dark thin scrollbars matching midnight theme */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(100, 116, 139, 0.45);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(148, 163, 184, 0.7);
 }
 
 .workbench-hero {

@@ -103,10 +103,10 @@ export function ForecastRiskView({
           canMutate={true}
         />
       )}
-      <header className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[var(--border)] pb-3">
+      <header className="supply-card flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
         <div>
-          <h1 className="text-lg font-semibold tracking-tight">Demand Forecast & Supplier Resilience</h1>
-          <p className="text-xs text-[var(--ink-muted)]">
+          <h1 className="text-lg font-bold tracking-tight text-[var(--ink)]">Demand Forecast &amp; Supplier Resilience</h1>
+          <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
             Time-ordered holdout validation against Seasonal-Naive baseline, anomaly detection, and single-supplier stress testing.
           </p>
         </div>

@@ -61,10 +61,10 @@ export function ReportsView({
   return (
     <div className="space-y-6">
       {/* Document Toolbar (hidden when printing) */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
+      <div className="no-print supply-card flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
         <div>
-          <h1 className="text-lg font-semibold tracking-tight">Post-Disruption Field Report</h1>
-          <p className="text-xs text-[var(--ink-muted)]">
+          <h1 className="text-lg font-bold tracking-tight text-[var(--ink)]">Post-Disruption Field Report</h1>
+          <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
             Printable operations brief separating simulated projections from observed human decisions.
           </p>
         </div>

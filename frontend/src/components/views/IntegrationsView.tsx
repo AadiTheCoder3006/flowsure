@@ -321,9 +321,9 @@ export function IntegrationsView({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--border)] pb-3">
+      <header className="supply-card flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[var(--ink)]">
+          <h1 className="text-xl font-bold tracking-tight text-[var(--ink)]">
             Settings and integrations
           </h1>
           <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
@@ -333,7 +333,7 @@ export function IntegrationsView({
         <button
           type="button"
           onClick={() => loadAll()}
-          className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--bg-panel)] px-3 py-1.5 text-xs font-medium text-[var(--ink)] hover:border-[var(--petrol)]"
+          className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)] hover:border-[var(--petrol)]"
         >
           <RefreshCw className="h-3.5 w-3.5" /> Refresh status
         </button>

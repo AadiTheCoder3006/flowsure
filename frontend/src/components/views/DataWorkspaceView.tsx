@@ -111,10 +111,10 @@ export function DataWorkspaceView({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[var(--border)] pb-3">
+      <header className="supply-card flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
         <div>
-          <h1 className="text-lg font-semibold tracking-tight">Master Data & Spreadsheet Import</h1>
-          <p className="text-xs text-[var(--ink-muted)]">
+          <h1 className="text-lg font-bold tracking-tight text-[var(--ink)]">Master Data &amp; Spreadsheet Import</h1>
+          <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
             Editable workspace master tables &amp; validated CSV/XLSX snapshot import.
           </p>
         </div>
@@ -130,10 +130,10 @@ export function DataWorkspaceView({
               key={t.id}
               type="button"
               onClick={() => setTab(t.id as typeof tab)}
-              className={`border px-2.5 py-1 font-medium ${
+              className={`rounded-[8px] border px-3 py-1.5 font-medium transition ${
                 tab === t.id
-                  ? "border-[var(--petrol)] bg-[var(--petrol)] text-white"
-                  : "border-[var(--border)] bg-[var(--bg-panel)] text-[var(--ink-muted)]"
+                  ? "border-[var(--petrol)] bg-[var(--petrol)] text-white shadow-sm"
+                  : "border-[var(--border)] bg-[var(--bg)] text-[var(--ink)] hover:border-[var(--petrol)]"
               }`}
             >
               {t.label}
