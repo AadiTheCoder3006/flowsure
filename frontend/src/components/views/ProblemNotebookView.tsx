@@ -445,10 +445,10 @@ export function ProblemNotebookView({
 
   const badgeStyles =
     badgeText === "OK"
-      ? "bg-[#E6F7F0] text-[#1F9D6B] border-[#B8EBD4]"
+      ? "bg-[#E6F7F0] text-[#1F9D6B] border-[#B8EBD4] dark:border-emerald-500/35 dark:bg-emerald-500/15 dark:text-emerald-300"
       : badgeText === "CONDITIONAL" || badgeText === "NEEDS DATA"
-      ? "bg-[#E6F4F3] text-[#0E4F5C] border-[#BCE0DD]"
-      : "bg-[#FDECEA] text-[#B9382C] border-[#F6C8C4]";
+      ? "bg-[#E6F4F3] text-[#0E4F5C] border-[#BCE0DD] dark:border-blue-400/35 dark:bg-blue-500/15 dark:text-blue-200"
+      : "bg-[#FDECEA] text-[#B9382C] border-[#F6C8C4] dark:border-red-400/35 dark:bg-red-500/15 dark:text-red-300";
 
   return (
     <div className="space-y-5">

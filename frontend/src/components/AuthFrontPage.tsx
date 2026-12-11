@@ -177,44 +177,45 @@ export function AuthFrontPage({
               </div>
             )}
 
-            {/* 3 Feature Highlight Tiles */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-[14px] border border-white/15 bg-[#0A1328]/70 p-4 backdrop-blur-md">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/20 text-[#60A5FA]">
-                  <Languages className="h-4 w-4" />
-                </span>
-                <h2 className="mt-2.5 text-xs font-bold text-white">Multilingual Solver</h2>
-                <p className="mt-1 text-[11px] leading-relaxed text-slate-300">
-                  Kirana, pharmacy, food, or factory — instant plans in your own language.
-                </p>
-              </div>
-
-              <div className="rounded-[14px] border border-white/15 bg-[#0A1328]/70 p-4 backdrop-blur-md">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-400">
-                  <BarChart3 className="h-4 w-4" />
-                </span>
-                <h2 className="mt-2.5 text-xs font-bold text-white">Pie &amp; Runway Charts</h2>
-                <p className="mt-1 text-[11px] leading-relaxed text-slate-300">
-                  Interactive risk mix, shortage bars, and recovery trajectories per SKU.
-                </p>
-              </div>
-
-              <div className="rounded-[14px] border border-white/15 bg-[#0A1328]/70 p-4 backdrop-blur-md">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/20 text-amber-300">
-                  <FileSpreadsheet className="h-4 w-4" />
-                </span>
-                <h2 className="mt-2.5 text-xs font-bold text-white">Any CSV + Live Sync</h2>
-                <p className="mt-1 text-[11px] leading-relaxed text-slate-300">
-                  Auto-trains RandomForest forecasts on any CSV or live Google Sheet.
-                </p>
-              </div>
+          {/* 3 Feature Highlight Tiles (Dark Translucent Boxes with Glowing Beam) */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="glow-glass-box p-4" style={{ backgroundColor: "rgba(10, 16, 32, 0.62)", color: "#FFFFFF", borderColor: "rgba(255,255,255,0.14)" }}>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/20 text-[#60A5FA]">
+                <Languages className="h-4 w-4" />
+              </span>
+              <h2 className="mt-2.5 text-sm font-bold text-white">Multilingual Solver</h2>
+              <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                Kirana, pharmacy, food, or factory — instant plans in your own language.
+              </p>
             </div>
 
-            {/* Instant Sandbox Bar */}
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="pointer-events-auto rounded-[16px] border border-white/15 bg-[#0A1328]/80 p-4 text-white shadow-xl backdrop-blur-md"
-            >
+            <div className="glow-glass-box p-4" style={{ backgroundColor: "rgba(10, 16, 32, 0.62)", color: "#FFFFFF", borderColor: "rgba(255,255,255,0.14)" }}>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-400">
+                <BarChart3 className="h-4 w-4" />
+              </span>
+              <h2 className="mt-2.5 text-sm font-bold text-white">Pie &amp; Runway Charts</h2>
+              <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                Interactive risk mix, shortage bars, and recovery trajectories per SKU.
+              </p>
+            </div>
+
+            <div className="glow-glass-box p-4" style={{ backgroundColor: "rgba(10, 16, 32, 0.62)", color: "#FFFFFF", borderColor: "rgba(255,255,255,0.14)" }}>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/20 text-amber-300">
+                <FileSpreadsheet className="h-4 w-4" />
+              </span>
+              <h2 className="mt-2.5 text-sm font-bold text-white">Any CSV + Live Sync</h2>
+              <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                Auto-trains RandomForest forecasts on any CSV or live Google Sheet.
+              </p>
+            </div>
+          </div>
+
+          {/* Instant Sandbox Bar */}
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="glow-glass-box pointer-events-auto p-4 text-white"
+            style={{ backgroundColor: "rgba(10, 16, 32, 0.66)", color: "#FFFFFF", borderColor: "rgba(255,255,255,0.14)" }}
+          >
               <div className="font-mono-tabular text-[10px] font-semibold uppercase tracking-wider text-[#60A5FA]">
                 Instant Presentation Sandbox (org-demo)
               </div>
@@ -269,32 +270,35 @@ export function AuthFrontPage({
             </div>
           </section>
 
-          {/* Right Column: Crisp Sign-In / Register Card */}
+          {/* Right Column: Translucent Glass Sign-In / Register Box */}
           <section
             aria-label="Workspace sign in"
             onClick={(e) => e.stopPropagation()}
-            className="pointer-events-auto rounded-[20px] border border-white/20 bg-white/95 p-6 text-[#0F1D36] shadow-2xl shadow-black/50 backdrop-blur-xl sm:p-7"
+            className="glow-glass-box pointer-events-auto p-6 text-white sm:p-7"
+            style={{ backgroundColor: "rgba(10, 16, 32, 0.66)", color: "#FFFFFF", borderColor: "rgba(255,255,255,0.16)" }}
           >
-            <div className="flex items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4">
+            <div className="flex items-center justify-between gap-3 border-b border-white/15 pb-4">
               <div>
-                <h2 className="text-lg font-bold text-[#0F1D36]">
+                <h2 className="text-lg font-bold text-white">
                   {authTab === "login" ? "Sign in to FlowSure" : "Create New Workspace"}
                 </h2>
-                <p className="mt-0.5 text-xs text-[#5A6B86]">
+                <p className="mt-0.5 text-xs text-slate-300">
                   {authTab === "login"
                     ? "Use your personal account — stays signed in every time."
                     : "Creates a private workspace for your own business data."}
                 </p>
               </div>
-              <img
-                src="/flowsure-logo.jpg"
-                alt="FlowSure"
-                className="h-9 w-auto shrink-0 object-contain"
-              />
+              <span className="inline-flex rounded-[8px] bg-white px-2 py-1 shadow">
+                <img
+                  src="/flowsure-logo.jpg"
+                  alt="FlowSure"
+                  className="h-7 w-auto shrink-0 object-contain"
+                />
+              </span>
             </div>
 
             {/* Mode Tabs */}
-            <div className="mt-4 grid grid-cols-2 gap-1.5 rounded-[10px] bg-[#EEF3FA] p-1 text-xs">
+            <div className="mt-4 grid grid-cols-2 gap-1.5 rounded-[10px] border border-white/10 bg-white/5 p-1 text-xs">
               <button
                 type="button"
                 onClick={() => {
@@ -303,8 +307,8 @@ export function AuthFrontPage({
                 }}
                 className={`rounded-[8px] py-2 font-semibold transition ${
                   authTab === "login"
-                    ? "bg-white text-[#1D5CE6] shadow-sm"
-                    : "text-[#5A6B86] hover:text-[#0F1D36]"
+                    ? "bg-[#1D5CE6] text-white shadow-sm"
+                    : "text-slate-300 hover:text-white"
                 }`}
               >
                 Sign In
@@ -317,8 +321,8 @@ export function AuthFrontPage({
                 }}
                 className={`rounded-[8px] py-2 font-semibold transition ${
                   authTab === "register"
-                    ? "bg-white text-[#1D5CE6] shadow-sm"
-                    : "text-[#5A6B86] hover:text-[#0F1D36]"
+                    ? "bg-[#1D5CE6] text-white shadow-sm"
+                    : "text-slate-300 hover:text-white"
                 }`}
               >
                 New Account
@@ -328,7 +332,7 @@ export function AuthFrontPage({
             {/* Quick-Select Recent Accounts */}
             {authTab === "login" && recentAccounts.length > 0 && (
               <div className="mt-4">
-                <div className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#5A6B86]">
+                <div className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-300">
                   Quick Fill Previous User
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -337,9 +341,9 @@ export function AuthFrontPage({
                       key={acc.email}
                       type="button"
                       onClick={() => onEmailChange(acc.email)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE5F2] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-medium text-[#0F1D36] hover:border-[#1D5CE6] hover:bg-[#EFF6FF]"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white hover:border-[#60A5FA] hover:bg-blue-500/20"
                     >
-                      <UserCheck className="h-3 w-3 text-[#1D5CE6]" />
+                      <UserCheck className="h-3 w-3 text-[#60A5FA]" />
                       <span>{acc.name}</span>
                     </button>
                   ))}
@@ -350,7 +354,7 @@ export function AuthFrontPage({
             {authError && (
               <div
                 role="alert"
-                className="mt-4 rounded-[10px] border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-medium text-[#DC2626]"
+                className="mt-4 rounded-[10px] border border-red-400/40 bg-red-950/50 px-3.5 py-2.5 text-xs font-medium text-red-200"
               >
                 {authError}
               </div>
@@ -361,12 +365,12 @@ export function AuthFrontPage({
                 <div>
                   <label
                     htmlFor="front-login-email"
-                    className="block text-xs font-semibold text-[#334155]"
+                    className="block text-xs font-semibold text-slate-200"
                   >
                     Work or Personal Email
                   </label>
                   <div className="relative mt-1.5">
-                    <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+                    <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                     <input
                       id="front-login-email"
                       type="email"
@@ -375,7 +379,7 @@ export function AuthFrontPage({
                       value={email}
                       onChange={(e) => onEmailChange(e.target.value)}
                       placeholder="you@business.com"
-                      className="w-full rounded-[10px] border border-[#CBD5E1] bg-[#F8FAFC] py-2.5 pl-9 pr-3 text-xs text-[#0F1D36] focus:border-[#1D5CE6] focus:bg-white focus:outline-none"
+                      className="w-full rounded-[10px] border border-white/15 bg-white/5 py-2.5 pl-9 pr-3 text-xs text-white placeholder:text-slate-400 focus:border-[#60A5FA] focus:bg-white/10 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -383,12 +387,12 @@ export function AuthFrontPage({
                 <div>
                   <label
                     htmlFor="front-login-password"
-                    className="block text-xs font-semibold text-[#334155]"
+                    className="block text-xs font-semibold text-slate-200"
                   >
                     Password
                   </label>
                   <div className="relative mt-1.5">
-                    <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+                    <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                     <input
                       id="front-login-password"
                       type={showPassword ? "text" : "password"}
@@ -397,26 +401,26 @@ export function AuthFrontPage({
                       value={password}
                       onChange={(e) => onPasswordChange(e.target.value)}
                       placeholder="Enter your password"
-                      className="w-full rounded-[10px] border border-[#CBD5E1] bg-[#F8FAFC] py-2.5 pl-9 pr-10 text-xs text-[#0F1D36] focus:border-[#1D5CE6] focus:bg-white focus:outline-none"
+                      className="w-full rounded-[10px] border border-white/15 bg-white/5 py-2.5 pl-9 pr-10 text-xs text-white placeholder:text-slate-400 focus:border-[#60A5FA] focus:bg-white/10 focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
                       aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[#64748B] hover:text-[#0F1D36]"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-300 hover:text-white"
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
                 </div>
 
-                <label className="flex cursor-pointer items-center justify-between rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs">
-                  <span className="flex items-center gap-2 font-medium text-[#334155]">
+                <label className="flex cursor-pointer items-center justify-between rounded-[10px] border border-white/15 bg-white/5 px-3 py-2 text-xs">
+                  <span className="flex items-center gap-2 font-medium text-slate-200">
                     <input
                       type="checkbox"
                       checked={rememberMe}
                       onChange={(e) => onRememberMeChange(e.target.checked)}
-                      className="h-3.5 w-3.5 rounded accent-[#1D5CE6]"
+                      className="h-3.5 w-3.5 rounded accent-[#3B82F6]"
                     />
                     Keep me logged in every time (30 days)
                   </span>
@@ -425,17 +429,17 @@ export function AuthFrontPage({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-gradient-to-r from-[#0F2B6B] to-[#1D5CE6] px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-blue-900/20 hover:opacity-95 disabled:opacity-50"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-blue-950/40 hover:opacity-95 disabled:opacity-50"
                 >
                   <span>{submitting ? "Signing in..." : "Sign in to FlowSure"}</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
 
-                <div className="rounded-[10px] border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2.5 text-[11px] text-[#475569]">
+                <div className="rounded-[10px] border border-dashed border-white/20 bg-white/5 px-3 py-2.5 text-[11px] text-slate-300">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span>
                       Seeded workspace test login:{" "}
-                      <code className="font-mono-tabular font-semibold text-[#0F1D36]">
+                      <code className="font-mono-tabular font-semibold text-white">
                         admin@apexpumps.in
                       </code>
                     </span>
@@ -445,7 +449,7 @@ export function AuthFrontPage({
                         onEmailChange("admin@apexpumps.in");
                         onPasswordChange("relay-demo-2026");
                       }}
-                      className="font-semibold text-[#1D5CE6] hover:underline"
+                      className="font-semibold text-[#60A5FA] hover:underline"
                     >
                       Fill credentials
                     </button>
@@ -457,7 +461,7 @@ export function AuthFrontPage({
                 <div>
                   <label
                     htmlFor="front-reg-org"
-                    className="block text-xs font-semibold text-[#334155]"
+                    className="block text-xs font-semibold text-slate-200"
                   >
                     Business / Company Name
                   </label>
@@ -467,14 +471,14 @@ export function AuthFrontPage({
                     value={orgName}
                     onChange={(e) => onOrgNameChange(e.target.value)}
                     placeholder="e.g. Sharma Kirana / Kaveri Pumps"
-                    className="mt-1 w-full rounded-[10px] border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F1D36] focus:border-[#1D5CE6] focus:bg-white focus:outline-none"
+                    className="mt-1 w-full rounded-[10px] border border-white/15 bg-white/5 px-3 py-2 text-xs text-white placeholder:text-slate-400 focus:border-[#60A5FA] focus:bg-white/10 focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="front-reg-name"
-                    className="block text-xs font-semibold text-[#334155]"
+                    className="block text-xs font-semibold text-slate-200"
                   >
                     Your Full Name
                   </label>
@@ -484,14 +488,14 @@ export function AuthFrontPage({
                     value={fullName}
                     onChange={(e) => onFullNameChange(e.target.value)}
                     placeholder="Aayush Batole"
-                    className="mt-1 w-full rounded-[10px] border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F1D36] focus:border-[#1D5CE6] focus:bg-white focus:outline-none"
+                    className="mt-1 w-full rounded-[10px] border border-white/15 bg-white/5 px-3 py-2 text-xs text-white placeholder:text-slate-400 focus:border-[#60A5FA] focus:bg-white/10 focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="front-reg-email"
-                    className="block text-xs font-semibold text-[#334155]"
+                    className="block text-xs font-semibold text-slate-200"
                   >
                     Email Address
                   </label>
@@ -502,14 +506,14 @@ export function AuthFrontPage({
                     value={email}
                     onChange={(e) => onEmailChange(e.target.value)}
                     placeholder="you@business.com"
-                    className="mt-1 w-full rounded-[10px] border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F1D36] focus:border-[#1D5CE6] focus:bg-white focus:outline-none"
+                    className="mt-1 w-full rounded-[10px] border border-white/15 bg-white/5 px-3 py-2 text-xs text-white placeholder:text-slate-400 focus:border-[#60A5FA] focus:bg-white/10 focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="front-reg-pass"
-                    className="block text-xs font-semibold text-[#334155]"
+                    className="block text-xs font-semibold text-slate-200"
                   >
                     Create Password (min 6 chars)
                   </label>
@@ -522,25 +526,25 @@ export function AuthFrontPage({
                       value={password}
                       onChange={(e) => onPasswordChange(e.target.value)}
                       placeholder="At least 6 characters"
-                      className="w-full rounded-[10px] border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 pr-10 text-xs text-[#0F1D36] focus:border-[#1D5CE6] focus:bg-white focus:outline-none"
+                      className="w-full rounded-[10px] border border-white/15 bg-white/5 px-3 py-2 pr-10 text-xs text-white placeholder:text-slate-400 focus:border-[#60A5FA] focus:bg-white/10 focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
                       aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[#64748B] hover:text-[#0F1D36]"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-300 hover:text-white"
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
                 </div>
 
-                <label className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs font-medium text-[#334155]">
+                <label className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-white/15 bg-white/5 px-3 py-2 text-xs font-medium text-slate-200">
                   <input
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => onRememberMeChange(e.target.checked)}
-                    className="h-3.5 w-3.5 rounded accent-[#1D5CE6]"
+                    className="h-3.5 w-3.5 rounded accent-[#3B82F6]"
                   />
                   Keep me logged in every time (30 days)
                 </label>
@@ -548,7 +552,7 @@ export function AuthFrontPage({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-gradient-to-r from-[#0F2B6B] to-[#1D5CE6] px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-blue-900/20 hover:opacity-95 disabled:opacity-50"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-blue-950/40 hover:opacity-95 disabled:opacity-50"
                 >
                   <span>{submitting ? "Creating workspace..." : "Create Account & Sign In"}</span>
                   <ArrowRight className="h-4 w-4" />

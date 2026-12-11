@@ -91,7 +91,7 @@ export function RelayApp() {
   // App state: opens FIRST on the Planner's Notebook!
   const [nav, setNav] = useState<NavKey>("notebook");
   const [locale, setLocale] = useState<Locale>("en");
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(true);
   const [scenarios, setScenarios] = useState<ScenarioInput[]>([]);
   const [simulation, setSimulation] = useState<SimulationResult | null>(null);
   const [unreadAlerts, setUnreadAlerts] = useState(0);
@@ -278,8 +278,12 @@ export function RelayApp() {
 
   if (!authChecked) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#081226] text-xs font-mono-tabular text-blue-100">
-        Checking SupplyPlan session…
+      <div className="flex min-h-screen items-center justify-center bg-[#040711] px-4">
+        <div className="glow-glass-box flex min-w-[300px] items-center justify-center px-12 py-14 text-center sm:min-w-[420px]">
+          <span className="text-base font-semibold tracking-tight text-white">
+            Syncing your workspace
+          </span>
+        </div>
       </div>
     );
   }
