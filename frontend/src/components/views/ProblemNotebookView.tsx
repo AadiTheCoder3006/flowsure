@@ -574,7 +574,7 @@ export function ProblemNotebookView({
               value={draftText}
               onChange={(e) => onDraftChange(e.target.value)}
               placeholder="Write in English, Hindi or Hinglish — e.g. mere shop me atta 2 din me khatam ho jayega"
-              className="w-full rounded-[10px] border border-[var(--border-strong)] bg-[#F9FAFB] p-3.5 pb-7 text-[14px] leading-relaxed text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--petrol)] focus:bg-[var(--bg-panel)] focus:outline-none dark:bg-[var(--bg)]"
+              className="w-full rounded-[10px] border border-[var(--border-strong)] bg-[#F9FAFB] p-3.5 pb-7 text-[15px] leading-relaxed text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--petrol)] focus:bg-[var(--bg-panel)] focus:outline-none dark:bg-[#0D182F] dark:text-[#F1F5F9]"
             />
             <span className="pointer-events-none absolute bottom-2.5 right-3.5 font-mono-tabular text-[11px] text-[var(--ink-muted)]">
               {draftText.length}/1000
@@ -806,7 +806,7 @@ export function ProblemNotebookView({
                   </div>
 
                   {shortlisted.length === 0 ? (
-                    <div className="rounded-[8px] border border-[#B8EBD4] bg-[#E6F7F0] p-3 text-xs text-[#1F9D6B]">
+                    <div className="rounded-[8px] border border-[#B8EBD4] bg-[#E6F7F0] p-3 text-xs text-[#1F9D6B] dark:border-emerald-500/35 dark:bg-emerald-950/40 dark:text-emerald-200">
                       All rows in this file look healthy — zero shortages or overdue orders detected!
                     </div>
                   ) : (
@@ -816,10 +816,10 @@ export function ProblemNotebookView({
                       const bestSum = (row.best_action_summary as Record<string, string>) || {};
                       const badgeCls =
                         sev === "CRITICAL"
-                          ? "border-[#F6C8C4] bg-[#FDECEA] text-[#B9382C]"
+                          ? "border-[#F6C8C4] bg-[#FDECEA] text-[#B9382C] dark:border-red-500/40 dark:bg-red-950/45 dark:text-red-200"
                           : sev === "HIGH"
-                          ? "border-[#F6C453] bg-[#FEF4D6] text-[#8F5A14]"
-                          : "border-[#BCE0DD] bg-[#E6F4F3] text-[#0E4F5C]";
+                          ? "border-[#F6C453] bg-[#FEF4D6] text-[#8F5A14] dark:border-amber-500/40 dark:bg-amber-950/45 dark:text-amber-200"
+                          : "border-[#BCE0DD] bg-[#E6F4F3] text-[#0E4F5C] dark:border-teal-500/40 dark:bg-teal-950/45 dark:text-teal-200";
                       return (
                         <div
                           key={`${row.sku}-${row.warehouse}-${idx}`}
@@ -885,13 +885,13 @@ export function ProblemNotebookView({
 
                   {showSafeRows && safeRows.length > 0 && (
                     <div className="space-y-1.5 border-t border-[var(--border)] pt-2.5">
-                      <div className="text-[11px] font-semibold text-[#1F9D6B]">Safe / OK Items ({safeRows.length})</div>
+                      <div className="text-[11px] font-semibold text-[#1F9D6B] dark:text-emerald-300">Safe / OK Items ({safeRows.length})</div>
                       {safeRows.slice(0, 50).map((row, idx) => {
                         const exps = (row.explanations as Record<string, string>) || {};
                         return (
                           <div
                             key={`safe-${row.sku}-${idx}`}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[#B8EBD4]/60 bg-[#E6F7F0]/40 px-3 py-2 text-xs"
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[#B8EBD4]/60 bg-[#E6F7F0]/40 px-3 py-2 text-xs dark:border-emerald-500/25 dark:bg-emerald-950/25"
                           >
                             <span className="font-semibold text-[var(--ink)]">
                               {String(row.sku)} · {String(row.product_name)} ({String(row.warehouse)})

@@ -58,7 +58,7 @@ interface ScenarioLabViewProps {
 
 function MiniSparkWave({ strokeColor, fillId }: { strokeColor: string; fillId: string }) {
   return (
-    <svg viewBox="0 0 120 34" className="h-8 w-24 shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 120 34" className="h-6 w-14 shrink-0" aria-hidden="true">
       <defs>
         <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={strokeColor} stopOpacity="0.32" />
@@ -272,7 +272,7 @@ export function ScenarioLabView({
       </header>
 
       {statusMsg && (
-        <div className="rounded-[12px] border border-[#93C5FD] bg-[#EFF6FF] px-4 py-2.5 text-xs font-medium text-[#1E3A8A]">
+        <div className="rounded-[12px] border border-[#93C5FD] bg-[#EFF6FF] px-4 py-2.5 text-xs font-medium text-[#1E3A8A] dark:border-blue-400/30 dark:bg-blue-950/60 dark:text-blue-100">
           {statusMsg}
         </div>
       )}
@@ -574,66 +574,66 @@ export function ScenarioLabView({
             </div>
           </div>
 
-          {/* 4 Pastel Sparkline KPI Cards */}
+          {/* 4 Pastel Sparkline KPI Cards (no sparkline/currency collision) */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="flex items-end justify-between rounded-[14px] border border-[#FECDD3] bg-gradient-to-br from-[#FFF5F6] to-[#FFE4E8] p-3.5 shadow-sm dark:border-rose-500/30 dark:from-rose-950/30 dark:to-rose-900/20">
-              <div>
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#FECDD3] text-[#E11D48]">
+            <div className="flex flex-col justify-between gap-2 rounded-[14px] border border-[#FECDD3] bg-gradient-to-br from-[#FFF5F6] to-[#FFE4E8] p-3.5 shadow-sm dark:border-rose-500/35 dark:from-rose-950/45 dark:to-rose-900/25">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#9F1239] dark:text-rose-200">
+                  <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#FECDD3] text-[#E11D48] dark:bg-rose-500/30 dark:text-rose-200">
                     <TrendingUp className="h-3 w-3" />
                   </span>
-                  Revenue at Risk
+                  <span>Revenue at Risk</span>
                 </div>
-                <div className="mt-1.5 font-mono-tabular text-lg font-bold text-[#DC2626]">
-                  {formatCurrency(liveSim.kpis.revenue_at_risk, locale, liveSim.kpis.currency)}
-                </div>
+                <MiniSparkWave strokeColor="#EF4444" fillId="kpi-rose" />
               </div>
-              <MiniSparkWave strokeColor="#EF4444" fillId="kpi-rose" />
+              <div className="whitespace-nowrap font-mono-tabular text-lg font-bold text-[#DC2626] dark:text-rose-300">
+                {formatCurrency(liveSim.kpis.revenue_at_risk, locale, liveSim.kpis.currency)}
+              </div>
             </div>
 
-            <div className="flex items-end justify-between rounded-[14px] border border-[#BFDBFE] bg-gradient-to-br from-[#F4F9FF] to-[#DBEAFE] p-3.5 shadow-sm dark:border-blue-500/30 dark:from-blue-950/30 dark:to-blue-900/20">
-              <div>
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#BFDBFE] text-[#1D4ED8]">
+            <div className="flex flex-col justify-between gap-2 rounded-[14px] border border-[#BFDBFE] bg-gradient-to-br from-[#F4F9FF] to-[#DBEAFE] p-3.5 shadow-sm dark:border-blue-500/35 dark:from-blue-950/45 dark:to-blue-900/25">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1E3A8A] dark:text-blue-200">
+                  <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#BFDBFE] text-[#1D4ED8] dark:bg-blue-500/30 dark:text-blue-200">
                     <Box className="h-3 w-3" />
                   </span>
-                  Shortages
+                  <span>Shortages</span>
                 </div>
-                <div className="mt-1.5 font-mono-tabular text-lg font-bold text-[#0F1D36] dark:text-white">
-                  {liveSim.kpis.open_shortages_count} ({totalShortfallUnits}u)
-                </div>
+                <MiniSparkWave strokeColor="#2563EB" fillId="kpi-blue" />
               </div>
-              <MiniSparkWave strokeColor="#2563EB" fillId="kpi-blue" />
+              <div className="whitespace-nowrap font-mono-tabular text-lg font-bold text-[#0F1D36] dark:text-white">
+                {liveSim.kpis.open_shortages_count} ({totalShortfallUnits}u)
+              </div>
             </div>
 
-            <div className="flex items-end justify-between rounded-[14px] border border-[#BBF7D0] bg-gradient-to-br from-[#F2FDF6] to-[#DCFCE7] p-3.5 shadow-sm dark:border-emerald-500/30 dark:from-emerald-950/30 dark:to-emerald-900/20">
-              <div>
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#BBF7D0] text-[#15803D]">
+            <div className="flex flex-col justify-between gap-2 rounded-[14px] border border-[#BBF7D0] bg-gradient-to-br from-[#F2FDF6] to-[#DCFCE7] p-3.5 shadow-sm dark:border-emerald-500/35 dark:from-emerald-950/45 dark:to-emerald-900/25">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#166534] dark:text-emerald-200">
+                  <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#BBF7D0] text-[#15803D] dark:bg-emerald-500/30 dark:text-emerald-200">
                     <ShoppingCart className="h-3 w-3" />
                   </span>
-                  Late Orders
+                  <span>Late Orders</span>
                 </div>
-                <div className="mt-1.5 font-mono-tabular text-lg font-bold text-[#14532D] dark:text-emerald-200">
-                  {liveSim.kpis.exposed_orders_count}
-                </div>
+                <MiniSparkWave strokeColor="#16A34A" fillId="kpi-green" />
               </div>
-              <MiniSparkWave strokeColor="#16A34A" fillId="kpi-green" />
+              <div className="whitespace-nowrap font-mono-tabular text-lg font-bold text-[#14532D] dark:text-emerald-200">
+                {liveSim.kpis.exposed_orders_count}
+              </div>
             </div>
 
-            <div className="flex items-end justify-between rounded-[14px] border border-[#FED7AA] bg-gradient-to-br from-[#FFF9F2] to-[#FFEDD5] p-3.5 shadow-sm dark:border-amber-500/30 dark:from-amber-950/30 dark:to-amber-900/20">
-              <div>
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#FED7AA] text-[#C2410C]">
+            <div className="flex flex-col justify-between gap-2 rounded-[14px] border border-[#FED7AA] bg-gradient-to-br from-[#FFF9F2] to-[#FFEDD5] p-3.5 shadow-sm dark:border-amber-500/35 dark:from-amber-950/45 dark:to-amber-900/25">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#9A3412] dark:text-amber-200">
+                  <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#FED7AA] text-[#C2410C] dark:bg-amber-500/30 dark:text-amber-200">
                     <Leaf className="h-3 w-3" />
                   </span>
-                  Est. Freight CO₂e
+                  <span>Est. Freight CO₂e</span>
                 </div>
-                <div className="mt-1.5 font-mono-tabular text-lg font-bold text-[#7C2D12] dark:text-amber-200">
-                  {liveSim.kpis.total_co2_kg_action.toFixed(0)} kg
-                </div>
+                <MiniSparkWave strokeColor="#D97706" fillId="kpi-amber" />
               </div>
-              <MiniSparkWave strokeColor="#D97706" fillId="kpi-amber" />
+              <div className="whitespace-nowrap font-mono-tabular text-lg font-bold text-[#7C2D12] dark:text-amber-200">
+                {liveSim.kpis.total_co2_kg_action.toFixed(0)} kg
+              </div>
             </div>
           </div>
 

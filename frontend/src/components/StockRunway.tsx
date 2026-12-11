@@ -636,26 +636,26 @@ export function StockRunway({
               {startRuleLabel && (
                 <ReferenceLine
                   x={startRuleLabel}
-                  stroke="#1D5CE6"
+                  stroke="var(--petrol)"
                   strokeWidth={1.5}
                   label={{
                     value: "Start",
                     position: "insideTopLeft",
-                    fill: "#1D5CE6",
-                    fontSize: 10,
+                    fill: "var(--petrol)",
+                    fontSize: 11,
                   }}
                 />
               )}
               {safetyRefValue > 0 && (
                 <ReferenceLine
                   y={safetyRefValue}
-                  stroke="#F59E0B"
+                  stroke="var(--amber)"
                   strokeDasharray="4 4"
                   label={{
                     value: `Safety (${safetyRefValue}u)`,
                     position: "insideTopRight",
-                    fill: "#B45309",
-                    fontSize: 10,
+                    fill: "var(--amber)",
+                    fontSize: 11,
                   }}
                 />
               )}

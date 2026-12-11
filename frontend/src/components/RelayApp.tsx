@@ -348,7 +348,12 @@ export function RelayApp() {
   }
 
   return (
-    <TubesBackground enableClickInteraction className="flex min-h-screen w-full max-w-[100vw] flex-col">
+    <TubesBackground
+      enableClickInteraction
+      lightsIntensity={90}
+      canvasClassName="opacity-25 dark:opacity-45"
+      className="flex min-h-screen w-full max-w-[100vw] flex-col"
+    >
     <div className="flex min-h-screen w-full max-w-[100vw] flex-col overflow-x-clip text-[var(--ink)]">
       {/* 64px Translucent Midnight Top Bar */}
       <header className="no-print pointer-events-auto flex h-16 shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-[#081226]/85 px-4 text-xs text-white backdrop-blur-md sm:px-6">
@@ -675,8 +680,11 @@ export function RelayApp() {
 
       {/* Main Layout: Midnight Left Sidebar + Frosted Right Workspace */}
       <div className="flex min-w-0 w-full flex-1">
-        <aside className="no-print pointer-events-auto z-20 hidden w-[232px] shrink-0 flex-col justify-between overflow-y-auto border-r border-white/10 bg-[#091326]/85 backdrop-blur-md md:sticky md:top-0 md:flex md:h-screen">
-          <div className="min-h-0 flex-1 overflow-y-auto pb-2">
+        <aside
+          style={{ colorScheme: "dark" }}
+          className="no-print sidebar-scroll-hidden pointer-events-auto z-20 hidden w-[232px] shrink-0 flex-col justify-between overflow-y-auto border-r border-white/10 bg-[#091326]/90 backdrop-blur-md md:sticky md:top-0 md:flex md:h-screen"
+        >
+          <div className="sidebar-scroll-hidden min-h-0 flex-1 overflow-y-auto pb-2">
             <nav aria-label="Primary navigation" className="space-y-1 p-3 pb-1">
               {navItems.map((item) => {
                 const active = nav === item.key;
@@ -734,7 +742,7 @@ export function RelayApp() {
         </aside>
 
         <main className="relative min-w-0 flex-1 p-3 sm:p-5">
-          <div className="tubes-main-glass pointer-events-auto relative z-10 min-h-full rounded-[18px] border border-white/15 p-4 shadow-2xl sm:p-5">
+          <div className="tubes-main-glass pointer-events-auto relative z-10 min-h-full rounded-[18px] border border-[#DCE5F2] p-4 shadow-xl dark:border-white/15 sm:p-5">
           {nav === "notebook" && user?.role !== "supplier" ? (
             <div className="flex min-w-0 items-start gap-5">
               <div className="min-w-0 flex-1">

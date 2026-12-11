@@ -20,12 +20,16 @@ const randomColors = (count: number): string[] =>
 export interface TubesBackgroundProps {
   children?: React.ReactNode;
   className?: string;
+  canvasClassName?: string;
+  lightsIntensity?: number;
   enableClickInteraction?: boolean;
 }
 
 export function TubesBackground({
   children,
   className,
+  canvasClassName,
+  lightsIntensity = 200,
   enableClickInteraction = true,
 }: TubesBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -56,7 +60,7 @@ export function TubesBackground({
           tubes: {
             colors: ["#3B82F6", "#10B981", "#6366F1"],
             lights: {
-              intensity: 200,
+              intensity: lightsIntensity,
               colors: ["#60A5FA", "#34D399", "#818CF8", "#38BDF8"],
             },
           },
@@ -80,7 +84,7 @@ export function TubesBackground({
       mounted = false;
       cleanup?.();
     };
-  }, []);
+  }, [lightsIntensity]);
 
   const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!enableClickInteraction || !tubesRef.current) return;
@@ -114,7 +118,7 @@ export function TubesBackground({
         ref={canvasRef}
         className={cn(
           "fixed inset-0 z-0 block h-full w-full transition-opacity duration-700",
-          isLoaded ? "opacity-100" : "opacity-0"
+          isLoaded ? canvasClassName || "opacity-100" : "opacity-0"
         )}
         style={{ touchAction: "none" }}
       />

@@ -25,46 +25,60 @@
 }
 
 html.dark {
+  color-scheme: dark;
   --bg: #081022;
   --bg-elevated: #0F1C36;
-  --bg-panel: #132240;
-  --ink: #EEF4FF;
-  --ink-muted: #A8BBD8;
-  --border: #1F3256;
-  --border-strong: #2E4775;
-  --petrol: #4B8BFF;
-  --petrol-hover: #3B7AF0;
+  --bg-panel: #101D3B;
+  --ink: #F1F5F9;
+  --ink-muted: #B0C2DE;
+  --border: #22365E;
+  --border-strong: #324D82;
+  --petrol: #60A5FA;
+  --petrol-hover: #3B82F6;
   --petrol-dark: #060C1A;
-  --petrol-soft: rgba(59, 130, 246, 0.16);
-  --brick: #F87171;
+  --petrol-soft: rgba(59, 130, 246, 0.18);
+  --brick: #FCA5A5;
   --brick-soft: rgba(248, 113, 113, 0.16);
   --evergreen: #4ADE80;
   --evergreen-soft: rgba(74, 222, 128, 0.16);
-  --amber: #FBBF24;
+  --amber: #FCD34D;
   --amber-pill: #FBBF24;
   --amber-soft: rgba(251, 191, 36, 0.18);
-  --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  --card-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
 }
 
 body {
   background: radial-gradient(circle at 80% 0%, rgba(59, 130, 246, 0.08), transparent 45%), var(--bg);
   color: var(--ink);
   font-family: var(--font-sans), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color: var(--ink);
+}
+
+html.dark option {
+  background-color: #0F1C36;
+  color: #F1F5F9;
 }
 
 .supply-card {
-  background-color: rgba(255, 255, 255, 0.95);
+  background-color: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(8px);
   border: 1px solid var(--border);
   border-radius: 14px;
-  box-shadow: 0 8px 28px rgba(4, 9, 24, 0.24);
+  box-shadow: 0 6px 24px rgba(15, 29, 64, 0.08);
   color: var(--ink);
 }
 
 html.dark .supply-card {
-  background-color: rgba(19, 34, 64, 0.9);
+  background-color: rgba(16, 29, 59, 0.92);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
   color: var(--ink);
 }
 
@@ -74,14 +88,37 @@ article {
 }
 
 .tubes-main-glass {
-  background: rgba(6, 12, 29, 0.52);
-  backdrop-filter: blur(3px);
+  background: rgba(241, 245, 255, 0.86);
+  backdrop-filter: blur(8px);
 }
 
-/* Clean dark thin scrollbars matching midnight theme */
+html.dark .tubes-main-glass {
+  background: rgba(6, 12, 29, 0.66);
+  backdrop-filter: blur(6px);
+}
+
+/* Clean thin scrollbars in Day, Night, and Sidebar */
+.sidebar-scroll-hidden {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.22) transparent;
+}
+
+.sidebar-scroll-hidden::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-scroll-hidden::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scroll-hidden::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
+  scrollbar-color: rgba(100, 116, 139, 0.38) transparent;
 }
 
 *::-webkit-scrollbar {
