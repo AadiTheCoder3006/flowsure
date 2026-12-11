@@ -1,0 +1,154 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #EEF3FA;
+  --bg-elevated: #E3ECF8;
+  --bg-panel: #FFFFFF;
+  --ink: #0F1D36;
+  --ink-muted: #5A6B86;
+  --border: #DCE5F2;
+  --border-strong: #C5D3E8;
+  --petrol: #1D5CE6;
+  --petrol-hover: #1549BF;
+  --petrol-dark: #0A1328;
+  --petrol-soft: #EBF2FF;
+  --brick: #DC2626;
+  --brick-soft: #FEE2E2;
+  --evergreen: #16A34A;
+  --evergreen-soft: #DCFCE7;
+  --amber: #B45309;
+  --amber-pill: #FDE68A;
+  --amber-soft: #FEF3C7;
+  --card-shadow: 0 4px 18px rgba(15, 29, 64, 0.06);
+}
+
+html.dark {
+  --bg: #081022;
+  --bg-elevated: #0F1C36;
+  --bg-panel: #132240;
+  --ink: #EEF4FF;
+  --ink-muted: #98ABC9;
+  --border: #1F3256;
+  --border-strong: #2E4775;
+  --petrol: #4B8BFF;
+  --petrol-hover: #3B7AF0;
+  --petrol-dark: #060C1A;
+  --petrol-soft: rgba(59, 130, 246, 0.16);
+  --brick: #F87171;
+  --brick-soft: rgba(248, 113, 113, 0.16);
+  --evergreen: #4ADE80;
+  --evergreen-soft: rgba(74, 222, 128, 0.16);
+  --amber: #FBBF24;
+  --amber-pill: #FBBF24;
+  --amber-soft: rgba(251, 191, 36, 0.18);
+  --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+
+body {
+  background: radial-gradient(circle at 80% 0%, rgba(59, 130, 246, 0.08), transparent 45%), var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.supply-card {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--card-shadow);
+}
+
+.workbench-hero {
+  background: linear-gradient(125deg, #FFFFFF 0%, #F1F6FF 55%, #DFEBFF 100%);
+  border: 1px solid #D5E2F7;
+  border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(29, 92, 230, 0.08);
+}
+
+html.dark .workbench-hero {
+  background: linear-gradient(125deg, #132240 0%, #172B52 60%, #1C3566 100%);
+  border-color: #294370;
+}
+
+.sidebar-midnight {
+  background: radial-gradient(circle at 20% 85%, rgba(37, 99, 235, 0.22), transparent 45%),
+    linear-gradient(180deg, #091326 0%, #0C1830 55%, #0A152B 100%);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--petrol);
+  outline-offset: 2px;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono), "IBM Plex Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Status pattern fills so color is never the sole indicator */
+.hatch-caution {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--amber-soft),
+    var(--amber-soft) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+}
+
+.hatch-shortage {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--brick-soft),
+    var(--brick-soft) 4px,
+    rgba(185, 56, 44, 0.22) 4px,
+    rgba(185, 56, 44, 0.22) 8px
+  );
+}
+
+@keyframes syncHighlight {
+  0% {
+    background-color: var(--petrol-soft);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.sync-flash {
+  animation: syncHighlight 1.6s ease-out;
+}
+
+.drawer-fade {
+  animation: fadeIn150 150ms ease-out;
+}
+
+@keyframes fadeIn150 {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
