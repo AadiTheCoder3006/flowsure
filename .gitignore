@@ -9,4 +9,5 @@ frontend/.next/
 *.db-wal
 *.db-shm
 .env
+.vercel
 Relay-SupplyPlan.zip

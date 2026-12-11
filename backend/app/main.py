@@ -105,17 +105,36 @@ app = FastAPI(title="Relay Supply Planning API", version="1.0.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
-@app.on_event("startup")
-def _startup() -> None:
+_SEEDED_ONCE = False
+
+
+def _ensure_initialized() -> None:
+    global _SEEDED_ONCE
+    if _SEEDED_ONCE:
+        return
     init_db()
     ensure_seeded()
-    start_sheets_scheduler()
+    _SEEDED_ONCE = True
+
+
+@app.on_event("startup")
+def _startup() -> None:
+    _ensure_initialized()
+    if not (os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME")):
+        start_sheets_scheduler()
+
+
+@app.middleware("http")
+async def _cold_start_seed_middleware(request: Request, call_next):
+    _ensure_initialized()
+    return await call_next(request)
 
 
 def _now() -> str:

@@ -3,7 +3,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-ROOT_DIR = Path(__file__).resolve().parents[3]
+_parents = Path(__file__).resolve().parents
+ROOT_DIR = _parents[3] if len(_parents) > 3 else _parents[-1]
 ENV_FILE = ROOT_DIR / ".env"
 
 

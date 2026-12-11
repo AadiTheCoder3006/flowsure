@@ -7,7 +7,12 @@ from pathlib import Path
 from typing import Iterator
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = Path(os.environ.get("RELAY_DATA_DIR", str(BASE_DIR / "data")))
+_DEFAULT_DATA_DIR = (
+    Path("/tmp/relay_data")
+    if (os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"))
+    else (BASE_DIR / "data")
+)
+DATA_DIR = Path(os.environ.get("RELAY_DATA_DIR", str(_DEFAULT_DATA_DIR)))
 DB_PATH = Path(os.environ.get("RELAY_DB_PATH", str(DATA_DIR / "relay.db")))
 MIGRATION_SQLITE = BASE_DIR / "migrations" / "sqlite" / "001_init.sql"
 
