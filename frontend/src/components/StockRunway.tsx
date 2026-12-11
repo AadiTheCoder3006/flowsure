@@ -1,7 +1,32 @@
 "use client";
 
-import React, { useState } from "react";
-import { AlertTriangle, CheckCircle2, Table2 } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  BarChart3,
+  CheckCircle2,
+  PieChart as PieChartIcon,
+  Table2,
+  TrendingUp,
+} from "lucide-react";
+import {
+  Area,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ComposedChart,
+  Legend,
+  Line,
+  Pie,
+  PieChart,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { formatCurrency, formatShortDate, t } from "@/lib/i18n";
 import type { Locale, ProductRunway } from "@/lib/types";
 
@@ -15,6 +40,28 @@ interface StockRunwayProps {
   versionBadge?: number;
 }
 
+const SLICE_PALETTE = [
+  "#1D5CE6",
+  "#DC2626",
+  "#F59E0B",
+  "#10B981",
+  "#6366F1",
+  "#0EA5E9",
+  "#EC4899",
+  "#8B5CF6",
+];
+
+const RISK_COLORS: Record<string, string> = {
+  Critical: "#DC2626",
+  High: "#F59E0B",
+  Medium: "#2563EB",
+  Low: "#16A34A",
+};
+
+function rowId(r: ProductRunway): string {
+  return `${r.warehouse_code}:${r.sku}`;
+}
+
 export function StockRunway({
   runways,
   selectedKey,
@@ -25,239 +72,638 @@ export function StockRunway({
   versionBadge,
 }: StockRunwayProps) {
   const [showTable, setShowTable] = useState(false);
+  const [pieMode, setPieMode] = useState<"exposure" | "risk">("exposure");
+  const [focusKey, setFocusKey] = useState<string>(selectedKey || "ALL");
+
+  const dates = runways[0]?.series.map((s) => s.date) ?? [];
+  const startRuleDate = eventStartDate || dates[0];
+
+  const activeRunway = useMemo(
+    () => runways.find((r) => rowId(r) === (selectedKey || focusKey)) || null,
+    [runways, selectedKey, focusKey]
+  );
+
+  // Pie 1 data: Exposed Revenue (falls back to Current Stock units if all revenue = 0) OR Risk Level Mix
+  const totalExposedRevenue = useMemo(
+    () => runways.reduce((acc, r) => acc + Math.max(0, Number(r.exposed_revenue || 0)), 0),
+    [runways]
+  );
+
+  const pieData = useMemo(() => {
+    if (pieMode === "risk") {
+      const counts: Record<string, number> = { Critical: 0, High: 0, Medium: 0, Low: 0 };
+      for (const r of runways) {
+        counts[r.risk_level] = (counts[r.risk_level] || 0) + 1;
+      }
+      return Object.entries(counts)
+        .filter(([, count]) => count > 0)
+        .map(([name, value]) => ({
+          key: name,
+          name,
+          value,
+          color: RISK_COLORS[name] || "#64748B",
+          sub: `${value} SKU${value === 1 ? "" : "s"}`,
+          runway: runways.find((r) => r.risk_level === name) || null,
+        }));
+    }
+
+    const useRevenue = totalExposedRevenue > 0;
+    const items = runways
+      .map((r, idx) => {
+        const val = useRevenue
+          ? Math.max(0, Number(r.exposed_revenue || 0))
+          : Math.max(0, Number(r.current_stock || 0));
+        return {
+          key: rowId(r),
+          name: `${r.sku} (${r.warehouse_code})`,
+          value: val,
+          color: SLICE_PALETTE[idx % SLICE_PALETTE.length],
+          sub: useRevenue
+            ? formatCurrency(val, locale, currency)
+            : `${Math.round(val)} ${r.unit || "u"}`,
+          runway: r,
+        };
+      })
+      .filter((x) => x.value > 0);
+
+    if (items.length === 0) {
+      return runways.map((r, idx) => ({
+        key: rowId(r),
+        name: `${r.sku} (${r.warehouse_code})`,
+        value: 1,
+        color: SLICE_PALETTE[idx % SLICE_PALETTE.length],
+        sub: `${r.days_of_stock}d stock`,
+        runway: r,
+      }));
+    }
+    return items;
+  }, [runways, pieMode, totalExposedRevenue, locale, currency]);
+
+  const pieTotalValue = useMemo(
+    () => pieData.reduce((acc, d) => acc + d.value, 0) || 1,
+    [pieData]
+  );
+
+  // Bar Chart data: Current Stock vs Safety Buffer vs Unfulfilled Shortage per SKU/Warehouse
+  const barData = useMemo(
+    () =>
+      runways.map((r) => ({
+        key: rowId(r),
+        label: `${r.sku}\n(${r.warehouse_code})`,
+        shortLabel: `${r.sku.replace(/^PUMP-/, "")} · ${r.warehouse_code.replace(/^WH-/, "")}`,
+        currentStock: Math.round(r.current_stock),
+        safetyStock: Math.round(r.safety_stock),
+        shortfallNoAction: Math.round(r.total_unfulfilled_units),
+        shortfallWithAction: Math.round(r.action_unfulfilled_units),
+        daysOfStock: r.days_of_stock,
+        runway: r,
+      })),
+    [runways]
+  );
+
+  // Trajectory Line/Area Chart data (either specific SKU or aggregate across all runways)
+  const trajectoryData = useMemo(() => {
+    if (activeRunway) {
+      return activeRunway.series.map((pt) => ({
+        rawDate: pt.date,
+        date: formatShortDate(pt.date, locale),
+        noActionStock: Math.round(pt.closing_stock),
+        withActionStock: Math.round(pt.action_closing_stock),
+        demand: Math.round(pt.demand),
+        arrivals: Math.round(pt.arrivals),
+        unfulfilled: Math.round(pt.unfulfilled_demand),
+        safetyStock: Math.round(pt.safety_stock),
+      }));
+    }
+
+    return dates.map((d, idx) => {
+      let noActionStock = 0;
+      let withActionStock = 0;
+      let demand = 0;
+      let arrivals = 0;
+      let unfulfilled = 0;
+      let safetyStock = 0;
+      for (const r of runways) {
+        const pt = r.series[idx];
+        if (!pt) continue;
+        noActionStock += Number(pt.closing_stock || 0);
+        withActionStock += Number(pt.action_closing_stock || 0);
+        demand += Number(pt.demand || 0);
+        arrivals += Number(pt.arrivals || 0);
+        unfulfilled += Number(pt.unfulfilled_demand || 0);
+        safetyStock += Number(pt.safety_stock || 0);
+      }
+      return {
+        rawDate: d,
+        date: formatShortDate(d, locale),
+        noActionStock: Math.round(noActionStock),
+        withActionStock: Math.round(withActionStock),
+        demand: Math.round(demand),
+        arrivals: Math.round(arrivals),
+        unfulfilled: Math.round(unfulfilled),
+        safetyStock: Math.round(safetyStock),
+      };
+    });
+  }, [activeRunway, dates, runways, locale]);
+
+  const startRuleLabel = useMemo(() => {
+    const match = trajectoryData.find((d) => d.rawDate === startRuleDate);
+    return match?.date;
+  }, [trajectoryData, startRuleDate]);
+
+  const safetyRefValue = useMemo(() => {
+    if (activeRunway) return Math.round(activeRunway.safety_stock);
+    return runways.reduce((acc, r) => acc + Math.round(r.safety_stock || 0), 0);
+  }, [activeRunway, runways]);
 
   if (!runways.length) {
     return (
-      <div className="border border-[var(--border)] bg-[var(--bg-panel)] p-6 text-sm text-[var(--ink-muted)]">
+      <div className="supply-card p-6 text-sm text-[var(--ink-muted)]">
         No product runway records available for the current filter.
       </div>
     );
   }
 
-  const dates = runways[0]?.series.map((s) => s.date) ?? [];
-  const startRuleDate = eventStartDate || dates[0];
-
   return (
-    <section
-      aria-labelledby="stock-runway-heading"
-      className="supply-card overflow-hidden"
-    >
+    <section aria-labelledby="stock-runway-heading" className="supply-card overflow-hidden">
+      {/* Header */}
       <div className="border-b border-[var(--border)] px-5 py-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 id="stock-runway-heading" className="text-[17px] font-bold tracking-tight text-[var(--ink)]">
-              {t(locale, "stockRunwayTitle")}
+            <h2
+              id="stock-runway-heading"
+              className="text-[17px] font-bold tracking-tight text-[var(--ink)]"
+            >
+              Stock &amp; Risk Visualizations
             </h2>
-            <p className="mt-0.5 text-xs text-[var(--ink-muted)]">{t(locale, "stockRunwaySub")}</p>
+            <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
+              Interactive distribution pie chart, SKU stock vs. shortage bars, and daily inventory trajectory.
+            </p>
           </div>
-          {typeof versionBadge === "number" && (
-            <div className="flex items-center gap-1 text-xs">
-              {[versionBadge, Math.max(1, versionBadge - 1), Math.max(1, versionBadge - 2), 1]
-                .filter((v, i, a) => a.indexOf(v) === i)
-                .map((ver, idx) => (
-                  <span
-                    key={ver}
-                    className={`rounded-[8px] border px-2.5 py-1 font-mono-tabular text-[11px] font-semibold ${
-                      idx === 0
-                        ? "border-[#1D5CE6] bg-[#1D5CE6] text-white shadow-sm"
-                        : "border-[var(--border)] bg-[var(--bg-panel)] text-[var(--ink-muted)]"
-                    }`}
-                  >
-                    v{ver}
-                  </span>
-                ))}
-            </div>
-          )}
-        </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-[11px] text-[var(--ink-muted)]">
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-2.5 w-2.5 rounded-[3px] bg-[#22C55E]" />
-              {t(locale, "healthy")}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-2.5 w-2.5 rounded-[3px] bg-[#F59E0B]" />
-              {t(locale, "safetyBreach")}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-2.5 w-2.5 rounded-[3px] bg-[#EF4444]" />
-              {t(locale, "shortage")}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-2.5 w-2.5 rounded-[3px] bg-[#10B981]" />
-              {t(locale, "recovered")}
-            </span>
+          <div className="flex flex-wrap items-center gap-2">
+            {typeof versionBadge === "number" && (
+              <div className="flex items-center gap-1 text-xs">
+                {[versionBadge, Math.max(1, versionBadge - 1), Math.max(1, versionBadge - 2), 1]
+                  .filter((v, i, a) => a.indexOf(v) === i)
+                  .map((ver, idx) => (
+                    <span
+                      key={ver}
+                      className={`rounded-[8px] border px-2.5 py-1 font-mono-tabular text-[11px] font-semibold ${
+                        idx === 0
+                          ? "border-[#1D5CE6] bg-[#1D5CE6] text-white shadow-sm"
+                          : "border-[var(--border)] bg-[var(--bg-panel)] text-[var(--ink-muted)]"
+                      }`}
+                    >
+                      v{ver}
+                    </span>
+                  ))}
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowTable((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--border)] bg-[var(--bg-panel)] px-3 py-1 text-[11px] font-medium text-[var(--ink)] hover:border-[var(--petrol)] hover:text-[var(--petrol)]"
+            >
+              <Table2 className="h-3.5 w-3.5" />
+              {showTable ? "Hide table" : "Accessible table"}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowTable((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--border)] bg-[var(--bg-panel)] px-3 py-1 text-[11px] font-medium text-[var(--ink)] hover:border-[var(--petrol)] hover:text-[var(--petrol)]"
-          >
-            <Table2 className="h-3.5 w-3.5" />
-            {showTable ? "Hide table" : "Accessible table"}
-          </button>
         </div>
       </div>
 
-      {/* Horizontal scrollable calendar trace with sticky left labels */}
-      <div className="overflow-x-auto">
-        <div className="min-w-[820px]">
-          {/* Calendar header */}
-          <div className="grid grid-cols-[260px_1fr] border-b border-[var(--border)] bg-[var(--bg-elevated)] text-[11px] font-mono-tabular text-[var(--ink-muted)]">
-            <div className="sticky left-0 z-10 flex items-center justify-between border-r border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1.5 font-semibold">
-              <span>PRODUCT / PLANT</span>
-              <span>FIRST SHORT</span>
+      {/* Top Row: Pie Chart + Comparative Bar Graph */}
+      <div className="grid grid-cols-1 gap-4 p-4 lg:grid-cols-12">
+        {/* Card 1: Pie / Donut Chart */}
+        <div className="rounded-[12px] border border-[var(--border)] bg-[var(--bg)]/45 p-4 lg:col-span-5">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-[var(--ink)]">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#1D5CE6]">
+                <PieChartIcon className="h-3.5 w-3.5" />
+              </span>
+              <span>
+                {pieMode === "risk"
+                  ? "Portfolio Risk Mix"
+                  : totalExposedRevenue > 0
+                  ? "Revenue at Risk Share"
+                  : "Current Stock Distribution"}
+              </span>
             </div>
-            <div
-              className="grid"
-              style={{ gridTemplateColumns: `repeat(${dates.length}, minmax(20px, 1fr))` }}
-            >
-              {dates.map((d, idx) => {
-                const isRule = d === startRuleDate;
-                const showTick = idx === 0 || idx % 5 === 0 || isRule;
-                return (
-                  <div
-                    key={d}
-                    className={`relative px-0.5 py-1.5 text-center ${
-                      isRule ? "border-l-2 border-l-[var(--petrol)] font-semibold text-[var(--petrol)]" : "border-l border-l-[var(--border)]/50"
-                    }`}
-                    title={d}
-                  >
-                    {showTick ? formatShortDate(d, locale) : ""}
-                  </div>
-                );
-              })}
+
+            <div className="inline-flex rounded-[8px] border border-[var(--border)] bg-[var(--bg-panel)] p-0.5 text-[11px]">
+              <button
+                type="button"
+                onClick={() => setPieMode("exposure")}
+                className={`rounded-[6px] px-2 py-0.5 font-medium transition-colors ${
+                  pieMode === "exposure"
+                    ? "bg-[#1D5CE6] text-white"
+                    : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                }`}
+              >
+                {totalExposedRevenue > 0 ? "Revenue" : "Stock"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setPieMode("risk")}
+                className={`rounded-[6px] px-2 py-0.5 font-medium transition-colors ${
+                  pieMode === "risk"
+                    ? "bg-[#1D5CE6] text-white"
+                    : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                }`}
+              >
+                Risk Tier
+              </button>
             </div>
           </div>
 
-          {/* Product rows */}
-          <div role="listbox" aria-label="Product stock runway rows">
-            {runways.map((r) => {
-              const rowKey = `${r.warehouse_code}:${r.sku}`;
-              const isSelected = selectedKey === rowKey;
-              const isAtRisk = r.risk_level === "Critical" || r.risk_level === "High";
-              return (
-                <div
-                  key={rowKey}
-                  role="option"
-                  aria-selected={isSelected}
-                  tabIndex={0}
-                  onClick={() => onSelectRunway(r)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      onSelectRunway(r);
+          <div className="relative h-52 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={pieData}
+                  dataKey="value"
+                  nameKey="name"
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={48}
+                  outerRadius={76}
+                  paddingAngle={3}
+                  isAnimationActive={false}
+                  onClick={(entry: { runway?: ProductRunway | null }) => {
+                    if (entry?.runway) {
+                      setFocusKey(rowId(entry.runway));
+                      onSelectRunway(entry.runway);
                     }
                   }}
-                  className={`grid cursor-pointer grid-cols-[260px_1fr] border-b border-[var(--border)] transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[var(--petrol)] ${
+                >
+                  {pieData.map((entry) => (
+                    <Cell
+                      key={entry.key}
+                      fill={entry.color}
+                      stroke="var(--bg-panel)"
+                      strokeWidth={2}
+                      className="cursor-pointer"
+                    />
+                  ))}
+                </Pie>
+                <Tooltip
+                  formatter={(value, _name, item) => {
+                    const num = Number(Array.isArray(value) ? value[0] : value || 0);
+                    const pct = Math.round((num / pieTotalValue) * 100);
+                    const label =
+                      pieMode === "risk"
+                        ? `${num} SKU${num === 1 ? "" : "s"} (${pct}%)`
+                        : totalExposedRevenue > 0
+                        ? `${formatCurrency(num, locale, currency)} (${pct}%)`
+                        : `${num} units (${pct}%)`;
+                    const payloadName = (item as { payload?: { name?: string } } | undefined)?.payload?.name || "";
+                    return [label, String(payloadName)];
+                  }}
+                  contentStyle={{
+                    backgroundColor: "var(--bg-panel)",
+                    border: "1px solid var(--border)",
+                    borderRadius: "8px",
+                    fontSize: "11px",
+                    color: "var(--ink)",
+                  }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+
+            {/* Center Donut Readout */}
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+                {pieMode === "risk" ? "Total SKUs" : totalExposedRevenue > 0 ? "Exposed" : "On Hand"}
+              </span>
+              <span className="font-mono-tabular text-sm font-bold text-[var(--ink)]">
+                {pieMode === "risk"
+                  ? `${runways.length}`
+                  : totalExposedRevenue > 0
+                  ? formatCurrency(totalExposedRevenue, locale, currency)
+                  : `${Math.round(pieTotalValue)}u`}
+              </span>
+            </div>
+          </div>
+
+          {/* Interactive Legend Chips */}
+          <div className="mt-1 space-y-1.5">
+            {pieData.slice(0, 5).map((entry) => {
+              const pct = Math.round((entry.value / pieTotalValue) * 100);
+              const isSelected = entry.runway && rowId(entry.runway) === (selectedKey || focusKey);
+              return (
+                <button
+                  key={entry.key}
+                  type="button"
+                  onClick={() => {
+                    if (entry.runway) {
+                      setFocusKey(rowId(entry.runway));
+                      onSelectRunway(entry.runway);
+                    }
+                  }}
+                  className={`flex w-full items-center justify-between rounded-[8px] px-2 py-1 text-left text-[11px] transition-colors ${
                     isSelected
-                      ? "bg-[var(--petrol-soft)]"
-                      : "hover:bg-[var(--bg-elevated)]/65"
+                      ? "bg-[#EBF2FF] font-semibold text-[#1D4ED8] dark:bg-blue-500/20 dark:text-blue-200"
+                      : "hover:bg-[var(--bg-panel)]"
                   }`}
                 >
-                  {/* Sticky row label */}
-                  <div
-                    className={`sticky left-0 z-10 flex items-center justify-between gap-2 border-r border-[var(--border)] px-3 py-2.5 ${
-                      isSelected
-                        ? "border-l-4 border-l-[var(--petrol)] bg-[var(--bg-panel)]"
-                        : "bg-[var(--bg-panel)]"
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono-tabular text-xs font-semibold text-[var(--ink)]">
-                          {r.sku}
-                        </span>
-                        <span className="border border-[var(--border)] px-1 text-[10px] font-mono-tabular text-[var(--ink-muted)]">
-                          {r.warehouse_code}
-                        </span>
-                      </div>
-                      <div className="truncate text-[11px] text-[var(--ink-muted)]">{r.name}</div>
-                    </div>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span
+                      className="h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: entry.color }}
+                    />
+                    <span className="truncate text-[var(--ink)]">{entry.name}</span>
+                  </span>
+                  <span className="shrink-0 font-mono-tabular text-[var(--ink-muted)]">
+                    {entry.sub} · {pct}%
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-                    <div className="shrink-0 text-right font-mono-tabular">
-                      {r.first_unfulfilled_demand_date ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--brick)]">
-                          <AlertTriangle className="h-3 w-3" />
-                          {formatShortDate(r.first_unfulfilled_demand_date, locale)}
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-[var(--evergreen)]">
-                          <CheckCircle2 className="h-3 w-3" />
-                          {t(locale, "noStockoutLabel")}
-                        </span>
-                      )}
-                      <div className="text-[10px] text-[var(--ink-muted)]">
-                        {r.risk_level} · {r.days_of_stock}d
-                      </div>
-                    </div>
-                  </div>
+        {/* Card 2: Grouped Bar Graph — Current Stock vs Safety Buffer vs Shortage */}
+        <div className="flex flex-col rounded-[12px] border border-[var(--border)] bg-[var(--bg)]/45 p-4 lg:col-span-7">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-[var(--ink)]">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#1D5CE6]">
+                <BarChart3 className="h-3.5 w-3.5" />
+              </span>
+              <span>Inventory vs. Safety Stock &amp; Shortfall by SKU</span>
+            </div>
+            <span className="text-[11px] text-[var(--ink-muted)]">Click any bar or label to inspect</span>
+          </div>
 
-                  {/* Calendar trace strip */}
-                  <div
-                    className="grid items-stretch"
-                    style={{ gridTemplateColumns: `repeat(${dates.length}, minmax(20px, 1fr))` }}
-                  >
-                    {r.series.map((pt, idx) => {
-                      const isRule = pt.date === startRuleDate;
-                      const prev = idx > 0 ? r.series[idx - 1] : null;
-                      const isBreachOnset =
-                        pt.status === "safety_breach" && (!prev || prev.status === "healthy");
-                      const isShortOnset =
-                        pt.status === "shortage" && (!prev || prev.status !== "shortage");
-                      const isRecovered =
-                        pt.status === "shortage" && pt.action_status !== "shortage";
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={barData}
+                margin={{ top: 20, right: 16, left: 4, bottom: 8 }}
+                onClick={(state) => {
+                  const activePayload = state?.activePayload?.[0]?.payload as
+                    | { runway?: ProductRunway }
+                    | undefined;
+                  if (activePayload?.runway) {
+                    setFocusKey(rowId(activePayload.runway));
+                    onSelectRunway(activePayload.runway);
+                  }
+                }}
+              >
+                <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
+                <XAxis
+                  dataKey="shortLabel"
+                  tick={{ fontSize: 10, fill: "var(--ink-muted)" }}
+                  interval={0}
+                />
+                <YAxis
+                  tick={{ fontSize: 10, fill: "var(--ink-muted)" }}
+                  unit="u"
+                  width={48}
+                  domain={[0, (dataMax: number) => Math.max(10, Math.ceil(dataMax * 1.15))]}
+                />
+                <Tooltip
+                  formatter={(value, name) => [
+                    `${Array.isArray(value) ? value[0] : value ?? 0} units`,
+                    String(name || ""),
+                  ]}
+                  contentStyle={{
+                    backgroundColor: "var(--bg-panel)",
+                    border: "1px solid var(--border)",
+                    borderRadius: "8px",
+                    fontSize: "11px",
+                    color: "var(--ink)",
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: "11px" }} />
+                <Bar
+                  dataKey="currentStock"
+                  name="Current Stock"
+                  fill="#1D5CE6"
+                  radius={[4, 4, 0, 0]}
+                  isAnimationActive={false}
+                />
+                <Bar
+                  dataKey="safetyStock"
+                  name="Safety Buffer"
+                  fill="#F59E0B"
+                  radius={[4, 4, 0, 0]}
+                  isAnimationActive={false}
+                />
+                <Bar
+                  dataKey="shortfallNoAction"
+                  name="Unfulfilled Shortfall"
+                  fill="#DC2626"
+                  radius={[4, 4, 0, 0]}
+                  isAnimationActive={false}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
 
-                      let cellClass = "bg-[var(--bg-elevated)]/40";
-                      let symbol = "";
-                      if (pt.status === "safety_breach") {
-                        cellClass = "hatch-caution border-t-2 border-t-[var(--amber)]";
-                        if (isBreachOnset) symbol = "▲";
-                      } else if (pt.status === "shortage") {
-                        cellClass = "hatch-shortage border-t-2 border-t-[var(--brick)]";
-                        if (isShortOnset) symbol = "■";
-                      }
-
-                      return (
-                        <div
-                          key={pt.date}
-                          title={`${pt.date} | Closing: ${pt.closing_stock} | Unfulfilled: ${pt.unfulfilled_demand} | With Action Unfulfilled: ${pt.action_unfulfilled_demand}`}
-                          className={`relative flex flex-col items-center justify-center text-[9px] font-bold ${cellClass} ${
-                            isRule
-                              ? "border-l-2 border-l-[var(--petrol)]"
-                              : "border-l border-l-[var(--border)]/40"
-                          }`}
-                        >
-                          {symbol && (
-                            <span
-                              className={
-                                pt.status === "shortage" ? "text-[var(--brick)]" : "text-[var(--amber)]"
-                              }
-                            >
-                              {symbol}
-                            </span>
-                          )}
-                          {isRecovered && (
-                            <span
-                              aria-label="Recovered with approved action"
-                              className="absolute inset-x-0 bottom-0 h-1.5 bg-[var(--evergreen)]"
-                            />
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
+          {/* Quick SKU Risk Status Pills */}
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {runways.map((r) => {
+              const key = rowId(r);
+              const isSelected = key === (selectedKey || focusKey);
+              const isShort = Boolean(r.first_unfulfilled_demand_date);
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => {
+                    setFocusKey(key);
+                    onSelectRunway(r);
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
+                    isSelected
+                      ? "border-[#1D5CE6] bg-[#EBF2FF] font-semibold text-[#1D4ED8] dark:bg-blue-500/20 dark:text-blue-200"
+                      : "border-[var(--border)] bg-[var(--bg-panel)] text-[var(--ink)] hover:border-[#1D5CE6]"
+                  }`}
+                >
+                  {isShort ? (
+                    <AlertTriangle className="h-3 w-3 text-[#DC2626]" />
+                  ) : (
+                    <CheckCircle2 className="h-3 w-3 text-[#16A34A]" />
+                  )}
+                  <span className="font-mono-tabular">
+                    {r.sku} ({r.warehouse_code})
+                  </span>
+                  <span className="text-[10px] text-[var(--ink-muted)]">{r.days_of_stock}d</span>
+                </button>
               );
             })}
           </div>
         </div>
       </div>
 
+      {/* Bottom Row: Full-Width Daily Stock & Action Recovery Trajectory Graph */}
+      <div className="border-t border-[var(--border)] p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-bold text-[var(--ink)]">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#DCFCE7] text-[#15803D]">
+                <TrendingUp className="h-3.5 w-3.5" />
+              </span>
+              <span>
+                Daily Inventory Trajectory —{" "}
+                {activeRunway
+                  ? `${activeRunway.sku} (${activeRunway.warehouse_code})`
+                  : "All Monitored SKUs Combined"}
+              </span>
+            </div>
+            <p className="mt-0.5 text-[11px] text-[var(--ink-muted)]">
+              Red area = Projected stock without action · Green line = With recovery action · Dashed blue = Daily demand
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setFocusKey("ALL")}
+              className={`rounded-[8px] border px-2.5 py-1 text-[11px] font-medium ${
+                !activeRunway
+                  ? "border-[#1D5CE6] bg-[#1D5CE6] text-white"
+                  : "border-[var(--border)] bg-[var(--bg-panel)] text-[var(--ink-muted)] hover:text-[var(--ink)]"
+              }`}
+            >
+              All SKUs
+            </button>
+            {runways.map((r) => {
+              const key = rowId(r);
+              const active = activeRunway && rowId(activeRunway) === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setFocusKey(key)}
+                  className={`rounded-[8px] border px-2.5 py-1 font-mono-tabular text-[11px] ${
+                    active
+                      ? "border-[#1D5CE6] bg-[#1D5CE6] text-white font-semibold"
+                      : "border-[var(--border)] bg-[var(--bg-panel)] text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  {r.sku} ({r.warehouse_code})
+                </button>
+              );
+            })}
+            {activeRunway && (
+              <button
+                type="button"
+                onClick={() => onSelectRunway(activeRunway)}
+                className="inline-flex items-center gap-1 rounded-[8px] border border-[#1D5CE6] bg-[#EBF2FF] px-2.5 py-1 text-[11px] font-semibold text-[#1D4ED8] hover:bg-[#DBEAFE]"
+              >
+                Inspect math <ArrowUpRight className="h-3 w-3" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="h-64 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart data={trajectoryData} margin={{ top: 24, right: 20, left: 4, bottom: 6 }}>
+              <defs>
+                <linearGradient id="stockNoActionGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#EF4444" stopOpacity={0.22} />
+                  <stop offset="95%" stopColor="#EF4444" stopOpacity={0.02} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
+              <XAxis
+                dataKey="date"
+                tick={{ fontSize: 10, fill: "var(--ink-muted)" }}
+                minTickGap={22}
+              />
+              <YAxis
+                tick={{ fontSize: 10, fill: "var(--ink-muted)" }}
+                unit="u"
+                width={50}
+                domain={[0, (dataMax: number) => Math.max(10, Math.ceil(dataMax * 1.14))]}
+              />
+              <Tooltip
+                formatter={(value, name) => [
+                  `${Array.isArray(value) ? value[0] : value ?? 0} units`,
+                  String(name || ""),
+                ]}
+                contentStyle={{
+                  backgroundColor: "var(--bg-panel)",
+                  border: "1px solid var(--border)",
+                  borderRadius: "8px",
+                  fontSize: "11px",
+                  color: "var(--ink)",
+                }}
+              />
+              <Legend wrapperStyle={{ fontSize: "11px" }} />
+              {startRuleLabel && (
+                <ReferenceLine
+                  x={startRuleLabel}
+                  stroke="#1D5CE6"
+                  strokeWidth={1.5}
+                  label={{
+                    value: "Start",
+                    position: "insideTopLeft",
+                    fill: "#1D5CE6",
+                    fontSize: 10,
+                  }}
+                />
+              )}
+              {safetyRefValue > 0 && (
+                <ReferenceLine
+                  y={safetyRefValue}
+                  stroke="#F59E0B"
+                  strokeDasharray="4 4"
+                  label={{
+                    value: `Safety (${safetyRefValue}u)`,
+                    position: "insideTopRight",
+                    fill: "#B45309",
+                    fontSize: 10,
+                  }}
+                />
+              )}
+              <Bar
+                dataKey="unfulfilled"
+                name="Daily Shortfall"
+                fill="#DC2626"
+                barSize={7}
+                radius={[3, 3, 0, 0]}
+                isAnimationActive={false}
+              />
+              <Area
+                type="monotone"
+                dataKey="noActionStock"
+                name="Stock (No Action)"
+                stroke="#EF4444"
+                strokeWidth={2}
+                fill="url(#stockNoActionGrad)"
+                isAnimationActive={false}
+              />
+              <Line
+                type="monotone"
+                dataKey="withActionStock"
+                name="Stock (With Action)"
+                stroke="#10B981"
+                strokeWidth={2.5}
+                strokeDasharray="6 3"
+                dot={false}
+                isAnimationActive={false}
+              />
+              <Line
+                type="monotone"
+                dataKey="demand"
+                name="Daily Demand"
+                stroke="#3B82F6"
+                strokeWidth={1.6}
+                strokeDasharray="3 3"
+                dot={false}
+                isAnimationActive={false}
+              />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
       {/* Accessible tabular view */}
       {showTable && (
-        <div className="border-t border-[var(--border)] p-4">
+        <div className="overflow-x-auto border-t border-[var(--border)] p-4">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-[var(--border)] text-[var(--ink-muted)]">
@@ -273,7 +719,14 @@ export function StockRunway({
             </thead>
             <tbody className="font-mono-tabular">
               {runways.map((r) => (
-                <tr key={`${r.warehouse_code}:${r.sku}`} className="border-b border-[var(--border)]/60">
+                <tr
+                  key={rowId(r)}
+                  onClick={() => {
+                    setFocusKey(rowId(r));
+                    onSelectRunway(r);
+                  }}
+                  className="cursor-pointer border-b border-[var(--border)]/60 hover:bg-[var(--bg)]/60"
+                >
                   <td className="py-1.5 pr-3 font-semibold">{r.sku}</td>
                   <td className="py-1.5 pr-3">{r.warehouse_code}</td>
                   <td className="py-1.5 pr-3">{r.risk_level}</td>

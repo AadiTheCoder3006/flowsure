@@ -1,6 +1,6 @@
-# Relay — Supply-Chain Disruption Simulator & Decision Workspace
+# FlowSure — Predict. Protect. Recover.
 
-Relay is a full-stack supply-chain disruption simulator, constrained MILP sourcing optimizer, demand forecasting module, and authorization ledger designed for supply planners, operations managers, and suppliers.
+FlowSure (built on Relay) is a full-stack universal supply-chain problem solver, ML disruption forecaster, interactive analytics suite, and live Google Sheets workspace designed for retail shops, manufacturers, pharmacies, food/restaurants, wholesalers, e-commerce, and multi-warehouse operations.
 
 ## Architecture & Directory Structure
 

@@ -280,7 +280,7 @@ export function ScenarioLabView({
       {/* Two-Column Split: Scenario Configuration (330px) + Live Consequences */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[330px_1fr]">
         {/* Left: Scenario Configuration Card */}
-        <section className="supply-card h-fit p-4">
+        <section className="supply-card h-fit p-4 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
           <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
             <div className="flex items-center gap-2 text-sm font-bold text-[var(--ink)]">
               <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#1D5CE6]">

@@ -17,9 +17,9 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SupplyPlan · Relay Supply Planning & Disruption",
+  title: "FlowSure · Predict. Protect. Recover.",
   description:
-    "Universal supply-chain problem solver, disruption simulator, and live Google Sheets decision workspace.",
+    "FlowSure universal supply-chain problem solver, ML demand forecaster, interactive analytics, and live Google Sheets workspace.",
 };
 
 export default function RootLayout({

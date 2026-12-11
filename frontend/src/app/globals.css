@@ -55,10 +55,15 @@ body {
 }
 
 .supply-card {
-  background-color: var(--bg-panel);
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--border);
   border-radius: 14px;
   box-shadow: var(--card-shadow);
+}
+
+html.dark .supply-card {
+  background-color: rgba(19, 34, 64, 0.88);
 }
 
 .workbench-hero {

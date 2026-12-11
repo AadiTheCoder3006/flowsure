@@ -26,8 +26,10 @@ import {
   X,
 } from "lucide-react";
 import { AskRelayPanel } from "@/components/AskRelayPanel";
+import { AuthFrontPage, saveRecentAccount } from "@/components/AuthFrontPage";
 import { InspectorDrawer } from "@/components/InspectorDrawer";
 import { SidebarDatasetUploaders } from "@/components/SidebarDatasetUploaders";
+import { TubesBackground } from "@/components/ui/tubes-background";
 import { DataWorkspaceView } from "@/components/views/DataWorkspaceView";
 import { DecisionsView } from "@/components/views/DecisionsView";
 import { ForecastRiskView } from "@/components/views/ForecastRiskView";
@@ -82,6 +84,8 @@ export function RelayApp() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(true);
+  const [authSubmitting, setAuthSubmitting] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
   // App state: opens FIRST on the Planner's Notebook!
@@ -156,11 +160,6 @@ export function RelayApp() {
   useEffect(() => {
     if (user) {
       loadWorkspace(user);
-    } else if (authChecked) {
-      api
-        .getUniversalDatasetAnalysis()
-        .then((univ) => setUniversalAnalysis(univ))
-        .catch(() => {});
     }
   }, [user?.id, authChecked]);
 
@@ -213,38 +212,47 @@ export function RelayApp() {
   async function handleCredentialLogin(e: React.FormEvent) {
     e.preventDefault();
     setAuthError(null);
+    setAuthSubmitting(true);
     try {
       const res = await api.login(email, password);
-      setStoredToken(res.token);
+      setStoredToken(res.token, rememberMe);
+      saveRecentAccount({ email: res.user.email, name: res.user.name, role: res.user.role });
       setUser(res.user);
       setShowAuthPanel(false);
       setNav(postAuthNav);
       setInspector(null);
     } catch (err) {
       setAuthError((err as Error).message);
+    } finally {
+      setAuthSubmitting(false);
     }
   }
 
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault();
     setAuthError(null);
+    setAuthSubmitting(true);
     try {
       const res = await api.register(orgName, fullName, email, password);
-      setStoredToken(res.token);
+      setStoredToken(res.token, rememberMe);
+      saveRecentAccount({ email: res.user.email, name: res.user.name, role: res.user.role });
       setUser(res.user);
       setShowAuthPanel(false);
       setNav(postAuthNav);
       setInspector(null);
     } catch (err) {
       setAuthError((err as Error).message);
+    } finally {
+      setAuthSubmitting(false);
     }
   }
 
   async function handleDemoLogin(role: Role, supplierId?: string) {
     setAuthError(null);
+    setAuthSubmitting(true);
     try {
       const res = await api.demoSession(role, supplierId);
-      setStoredToken(res.token);
+      setStoredToken(res.token, rememberMe);
       setUser(res.user);
       setShowAuthPanel(false);
       setInspector(null);
@@ -254,6 +262,8 @@ export function RelayApp() {
       }
     } catch (err) {
       setAuthError((err as Error).message);
+    } finally {
+      setAuthSubmitting(false);
     }
   }
 
@@ -266,233 +276,38 @@ export function RelayApp() {
     setNav("notebook");
   }
 
-  if (!authChecked && showAuthPanel) {
+  if (!authChecked) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-xs font-mono-tabular text-[var(--ink-muted)]">
-        Checking workspace session…
+      <div className="flex min-h-screen items-center justify-center bg-[#081226] text-xs font-mono-tabular text-blue-100">
+        Checking SupplyPlan session…
       </div>
     );
   }
 
-  // Sign-in / Register / Isolated Demo Gate (ONLY shown on demand, never blocking Problem Notebook)
-  if (showAuthPanel && !user) {
+  // Dedicated Login Front Page when user is not signed in
+  if (!user) {
     return (
-      <main className="mx-auto flex min-h-screen max-w-4xl flex-col justify-center px-6 py-12">
-        <div className="flex items-start justify-between gap-4 border-b-2 border-b-[var(--ink)] pb-4">
-          <div>
-            <div className="font-mono-tabular text-xs uppercase tracking-widest text-[var(--petrol)]">
-              Relay Supply Planning & Disruption Ledger
-            </div>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--ink)]">
-              Sign in to Access Private Records
-            </h1>
-            <p className="mt-1 text-xs text-[var(--ink-muted)]">
-              {draftText.trim()
-                ? "Your problem draft is preserved and will be analyzed immediately after sign-in."
-                : "Authenticate with organization credentials or launch the isolated Sample Data demo."}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowAuthPanel(false)}
-            className="border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--ink-muted)] hover:border-[var(--petrol)] hover:text-[var(--ink)]"
-          >
-            Back to notebook
-          </button>
-        </div>
-
-        <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2">
-          {/* Standard Login / New Empty Workspace Registration */}
-          <div className="space-y-4 border border-[var(--border)] bg-[var(--bg-panel)] p-5">
-            <div className="flex gap-2 border-b border-[var(--border)] pb-2 text-xs">
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthTab("login");
-                  setAuthError(null);
-                }}
-                className={`border px-2.5 py-1 font-medium ${
-                  authTab === "login"
-                    ? "border-[var(--petrol)] bg-[var(--petrol)] text-white"
-                    : "border-[var(--border)] text-[var(--ink-muted)]"
-                }`}
-              >
-                Sign in
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthTab("register");
-                  setAuthError(null);
-                }}
-                className={`border px-2.5 py-1 font-medium ${
-                  authTab === "register"
-                    ? "border-[var(--petrol)] bg-[var(--petrol)] text-white"
-                    : "border-[var(--border)] text-[var(--ink-muted)]"
-                }`}
-              >
-                New empty workspace
-              </button>
-            </div>
-
-            {authError && (
-              <div className="border-l-2 border-l-[var(--brick)] bg-[var(--brick-soft)] px-3 py-2 text-xs text-[var(--brick)]">
-                {authError}
-              </div>
-            )}
-
-            {authTab === "login" ? (
-              <form onSubmit={handleCredentialLogin} className="space-y-4">
-                <div>
-                  <label htmlFor="login-email" className="block text-xs text-[var(--ink-muted)]">
-                    Work Email
-                  </label>
-                  <input
-                    id="login-email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="planner@apexpumps.in"
-                    className="mt-1 w-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="login-password" className="block text-xs text-[var(--ink-muted)]">
-                    Password
-                  </label>
-                  <input
-                    id="login-password"
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="mt-1 w-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="w-full border border-[var(--petrol)] bg-[var(--petrol)] px-4 py-2 text-xs font-medium text-white hover:opacity-90"
-                >
-                  Sign in to workspace
-                </button>
-              </form>
-            ) : (
-              <form onSubmit={handleRegister} className="space-y-3">
-                <p className="text-[11px] text-[var(--ink-muted)]">
-                  Starts with zero sample products or stock so you can enter or import your own business data immediately.
-                </p>
-                <div>
-                  <label htmlFor="reg-org" className="block text-xs text-[var(--ink-muted)]">
-                    Company / Plant Name
-                  </label>
-                  <input
-                    id="reg-org"
-                    required
-                    value={orgName}
-                    onChange={(e) => setOrgName(e.target.value)}
-                    placeholder="Kaveri Precision Castings"
-                    className="mt-1 w-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="reg-name" className="block text-xs text-[var(--ink-muted)]">
-                    Your Name
-                  </label>
-                  <input
-                    id="reg-name"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Ananya Rao"
-                    className="mt-1 w-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="reg-email" className="block text-xs text-[var(--ink-muted)]">
-                    Work Email
-                  </label>
-                  <input
-                    id="reg-email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="mt-1 w-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="reg-pass" className="block text-xs text-[var(--ink-muted)]">
-                    Password (min 6 chars)
-                  </label>
-                  <input
-                    id="reg-pass"
-                    type="password"
-                    minLength={6}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="mt-1 w-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="w-full border border-[var(--petrol)] bg-[var(--petrol)] px-4 py-2 text-xs font-medium text-white hover:opacity-90"
-                >
-                  Create empty workspace
-                </button>
-              </form>
-            )}
-          </div>
-
-          {/* Isolated One-Click Presentation Demo */}
-          <div className="space-y-3 border border-[var(--border)] bg-[var(--bg-panel)] p-5">
-            <div>
-              <div className="font-mono-tabular text-[10px] font-semibold uppercase tracking-wider text-[var(--petrol)]">
-                Isolated Demo Sandbox (org-demo)
-              </div>
-              <h2 className="mt-0.5 text-sm font-semibold">One-Click Role Presentation</h2>
-              <p className="mt-1 text-xs text-[var(--ink-muted)]">
-                Each role issues a server-verified, scoped session token in the isolated demo workspace. Live organization records cannot be modified or reset from here.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 gap-2 text-xs">
-              <button
-                type="button"
-                onClick={() => handleDemoLogin("planner")}
-                className="flex items-center justify-between border border-[var(--petrol)] bg-[var(--petrol-soft)] px-3 py-2 text-left font-medium text-[var(--petrol)] hover:bg-[var(--petrol)] hover:text-white"
-              >
-                <span>Enter as Supply Planner</span>
-                <span className="font-mono-tabular text-[11px]">Rohan Deshmukh</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDemoLogin("manager")}
-                className="flex items-center justify-between border border-[var(--border)] px-3 py-2 text-left hover:border-[var(--petrol)]"
-              >
-                <span>Enter as Operations Manager</span>
-                <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">Meera Kulkarni</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDemoLogin("admin")}
-                className="flex items-center justify-between border border-[var(--border)] px-3 py-2 text-left hover:border-[var(--petrol)]"
-              >
-                <span>Enter as Workspace Admin</span>
-                <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">Vikram Nair</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDemoLogin("supplier", "SUP-SHEN-MC")}
-                className="flex items-center justify-between border border-[var(--border)] px-3 py-2 text-left hover:border-[var(--petrol)]"
-              >
-                <span>Enter Supplier Portal (Shenzhen)</span>
-                <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">SUP-SHEN-MC</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </main>
+      <AuthFrontPage
+        draftText={draftText}
+        authTab={authTab}
+        onAuthTabChange={setAuthTab}
+        orgName={orgName}
+        onOrgNameChange={setOrgName}
+        fullName={fullName}
+        onFullNameChange={setFullName}
+        email={email}
+        onEmailChange={setEmail}
+        password={password}
+        onPasswordChange={setPassword}
+        rememberMe={rememberMe}
+        onRememberMeChange={setRememberMe}
+        authError={authError}
+        onClearError={() => setAuthError(null)}
+        submitting={authSubmitting}
+        onLogin={handleCredentialLogin}
+        onRegister={handleRegister}
+        onDemoLogin={handleDemoLogin}
+      />
     );
   }
 
@@ -533,9 +348,10 @@ export function RelayApp() {
   }
 
   return (
-    <div className="flex min-h-screen w-full max-w-[100vw] flex-col overflow-x-hidden bg-[var(--bg)] text-[var(--ink)]">
-      {/* 64px Midnight Sapphire Top Bar */}
-      <header className="no-print flex h-16 shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-gradient-to-r from-[#081226] via-[#0B1730] to-[#0D1B38] px-4 text-xs text-white sm:px-6">
+    <TubesBackground enableClickInteraction className="flex min-h-screen w-full max-w-[100vw] flex-col">
+    <div className="flex min-h-screen w-full max-w-[100vw] flex-col overflow-x-clip text-[var(--ink)]">
+      {/* 64px Translucent Midnight Top Bar */}
+      <header className="no-print pointer-events-auto flex h-16 shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-[#081226]/82 px-4 text-xs text-white backdrop-blur-md sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
@@ -551,10 +367,13 @@ export function RelayApp() {
             onClick={() => selectNav("notebook")}
             className="flex shrink-0 items-center gap-2.5 text-[16px] font-bold tracking-tight text-white"
           >
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#3B82F6] to-[#1D4ED8] text-white shadow-md shadow-blue-900/50">
-              <Sparkles className="h-4 w-4" />
+            <span className="inline-flex items-center rounded-[8px] bg-white px-2 py-1 shadow-sm">
+              <img
+                src="/flowsure-logo.jpg"
+                alt="FlowSure"
+                className="h-6 w-auto object-contain"
+              />
             </span>
-            <span>SupplyPlan</span>
           </button>
 
           <div className="hidden items-center gap-2 border-l border-white/15 pl-3 text-[12px] text-white/75 lg:flex">
@@ -566,11 +385,11 @@ export function RelayApp() {
             >
               <Home className="h-3.5 w-3.5" />
             </button>
-            <span>Relay</span>
+            <span>FlowSure</span>
             <ChevronRight className="h-3 w-3 text-white/40" />
             <span>Supply Planning &amp; Disruption</span>
             <ChevronRight className="h-3 w-3 text-white/40" />
-            <span>Relay Supply Planning API</span>
+            <span>FlowSure API</span>
             <ChevronRight className="h-3 w-3 text-white/40" />
             <span className="font-semibold text-white">Workspace</span>
           </div>
@@ -619,8 +438,8 @@ export function RelayApp() {
         </div>
       </header>
 
-      {/* Sub-header Bar matching Reference Screenshot */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--bg-panel)] px-4 py-2 text-xs sm:px-6">
+      {/* Sub-header Bar */}
+      <div className="no-print pointer-events-auto flex flex-wrap items-center justify-between gap-2 border-b border-white/20 bg-white/85 px-4 py-2 text-xs backdrop-blur-md dark:border-white/10 dark:bg-[#0D1730]/82 sm:px-6">
         <div className="flex flex-wrap items-center gap-2.5">
           {user ? (
             user.is_demo_org ? (
@@ -755,7 +574,7 @@ export function RelayApp() {
         <div
           role="status"
           aria-live="polite"
-          className="no-print flex items-center justify-between border-b border-[var(--evergreen)] bg-[var(--evergreen-soft)] px-4 py-1.5 text-xs text-[var(--evergreen)]"
+          className="no-print pointer-events-auto flex items-center justify-between border-b border-[var(--evergreen)] bg-[var(--evergreen-soft)] px-4 py-1.5 text-xs text-[var(--evergreen)]"
         >
           <span>{syncToast}</span>
           <button type="button" onClick={() => setSyncToast(null)} className="text-[11px] underline">
@@ -766,7 +585,7 @@ export function RelayApp() {
 
       {/* Optional First-Run Tour */}
       {showTour && (
-        <div className="no-print border-b border-[var(--petrol)]/30 bg-[var(--petrol-soft)] px-4 py-2.5 text-xs">
+        <div className="no-print pointer-events-auto border-b border-[var(--petrol)]/30 bg-[var(--petrol-soft)] px-4 py-2.5 text-xs">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
             <div>
               <strong>Quick walkthrough:</strong> 1) Describe any business supply issue in English, Hindi, or Hinglish · 2) Inspect at-risk stock &amp; orders on <em>Overview</em> · 3) Test disruptions in <em>Scenario Lab</em> · 4) Approve actions in <em>Decisions</em> or sync Google Sheets in <em>Alerts &amp; Sync</em>.
@@ -787,7 +606,7 @@ export function RelayApp() {
 
       {/* Mobile Sidebar Drawer (<768px) */}
       {mobileNavOpen && (
-        <div className="fixed inset-0 z-50 flex md:hidden">
+        <div className="pointer-events-auto fixed inset-0 z-50 flex md:hidden">
           <div className="fixed inset-0 bg-black/50" onClick={() => setMobileNavOpen(false)} aria-hidden="true" />
           <aside
             aria-label="Mobile navigation drawer"
@@ -795,7 +614,7 @@ export function RelayApp() {
           >
             <div>
               <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-2">
-                <span className="text-sm font-bold text-white">SupplyPlan</span>
+                <span className="text-sm font-bold text-white">FlowSure</span>
                 <button type="button" onClick={() => setMobileNavOpen(false)} aria-label="Close menu" className="p-1 text-slate-300">
                   <X className="h-4 w-4" />
                 </button>
@@ -856,7 +675,7 @@ export function RelayApp() {
 
       {/* Main Layout: Midnight Left Sidebar + Frosted Right Workspace */}
       <div className="flex min-w-0 w-full flex-1">
-        <aside className="no-print sidebar-midnight hidden w-[232px] shrink-0 flex-col justify-between overflow-y-auto border-r border-white/10 md:sticky md:top-0 md:flex md:h-[calc(100vh-112px)]">
+        <aside className="no-print pointer-events-auto z-20 hidden w-[232px] shrink-0 flex-col justify-between overflow-y-auto border-r border-white/10 bg-[#091326]/82 backdrop-blur-md md:sticky md:top-0 md:flex md:h-screen">
           <div className="min-h-0 flex-1 overflow-y-auto pb-2">
             <nav aria-label="Primary navigation" className="space-y-1 p-3 pb-1">
               {navItems.map((item) => {
@@ -914,7 +733,8 @@ export function RelayApp() {
           </div>
         </aside>
 
-        <main className="min-w-0 flex-1 p-4 sm:p-5">
+        <main className="relative min-w-0 flex-1 p-3 sm:p-5">
+          <div className="pointer-events-auto relative z-10 min-h-full rounded-[18px] border border-white/40 bg-[#F4F7FC]/78 p-4 shadow-xl backdrop-blur-md dark:border-white/15 dark:bg-[#081022]/68 sm:p-5">
           {nav === "notebook" && user?.role !== "supplier" ? (
             <div className="flex min-w-0 items-start gap-5">
               <div className="min-w-0 flex-1">
@@ -1027,24 +847,27 @@ export function RelayApp() {
               )}
             </>
           )}
+          </div>
         </main>
 
         {simulation && user && user.role !== "supplier" && nav !== "notebook" && (
-          <InspectorDrawer
-            target={inspector}
-            simulation={simulation}
-            locale={locale}
-            onClose={() => setInspector(null)}
-            onJumpToDecisions={() => {
-              setInspector(null);
-              setNav("decisions");
-            }}
-          />
+          <div className="pointer-events-auto">
+            <InspectorDrawer
+              target={inspector}
+              simulation={simulation}
+              locale={locale}
+              onClose={() => setInspector(null)}
+              onJumpToDecisions={() => {
+                setInspector(null);
+                setNav("decisions");
+              }}
+            />
+          </div>
         )}
       </div>
 
       {/* Slide-over Ask Relay below 1024px OR when on non-notebook tabs */}
-      <div className={nav === "notebook" ? "lg:hidden" : ""}>
+      <div className={`pointer-events-auto ${nav === "notebook" ? "lg:hidden" : ""}`}>
         <AskRelayPanel
           open={nav === "notebook" ? mobileAskOpen : askRelayOpen}
           onClose={() => {
@@ -1068,5 +891,6 @@ export function RelayApp() {
         />
       </div>
     </div>
+    </TubesBackground>
   );
 }

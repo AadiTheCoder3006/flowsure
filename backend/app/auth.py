@@ -12,7 +12,7 @@ from fastapi import Depends, Header, HTTPException, status
 from .db import db_session
 from .models import UserOut
 
-TOKEN_TTL_HOURS = 24
+TOKEN_TTL_HOURS = 24 * 30
 
 
 def hash_password(password: str, salt: Optional[str] = None) -> str:
