@@ -47,12 +47,16 @@ html.dark {
   --card-shadow: 0 12px 38px rgba(0, 0, 0, 0.55);
 }
 
+html {
+  font-size: 16.8px;
+}
+
 body {
   background: radial-gradient(circle at 80% 0%, rgba(59, 130, 246, 0.08), transparent 45%), #050A18;
   color: var(--ink);
   font-family: var(--font-sans), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 15px;
-  line-height: 1.55;
+  font-size: 15.5px;
+  line-height: 1.56;
   letter-spacing: -0.005em;
 }
 

@@ -283,7 +283,7 @@ export function ScenarioLabView({
         <section className="supply-card h-fit p-4 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
           <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
             <div className="flex items-center gap-2 text-sm font-bold text-[var(--ink)]">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#1D5CE6]">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#1D5CE6] dark:bg-blue-500/20 dark:text-[#60A5FA]">
                 <Settings className="h-3.5 w-3.5" />
               </span>
               <span>Scenario Configuration</span>
@@ -301,7 +301,7 @@ export function ScenarioLabView({
           {configOpen && (
             <div className="mt-4 space-y-4">
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
                   Scenario Name
                 </label>
                 <input
@@ -313,7 +313,7 @@ export function ScenarioLabView({
               </div>
 
               <div>
-                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+                <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
                   <label htmlFor="global-demand-mult">Global Demand Multiplier</label>
                   <span className="font-mono-tabular text-xs font-bold text-[var(--ink)]">
                     {draft.demand_multiplier.toFixed(2)}x
@@ -351,7 +351,7 @@ export function ScenarioLabView({
               </div>
 
               <div className="border-t border-[var(--border)] pt-3.5">
-                <div className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+                <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
                   Add Disruption Preset
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -371,14 +371,14 @@ export function ScenarioLabView({
 
               <div className="space-y-3 border-t border-[var(--border)] pt-3.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
                     Active Events ({draft.events.length})
                   </span>
                   {draft.events.length > 0 && (
                     <button
                       type="button"
                       onClick={() => scheduleLiveSimulate({ ...draft, events: [] })}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1D5CE6] hover:text-[var(--brick)]"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1D5CE6] hover:text-[var(--brick)] dark:text-[#60A5FA]"
                     >
                       <RotateCcw className="h-3 w-3" /> Clear all
                     </button>
@@ -392,7 +392,7 @@ export function ScenarioLabView({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2 font-semibold text-[var(--ink)]">
-                        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#E0ECFF] text-[#1D5CE6]">
+                        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#E0ECFF] text-[#1D5CE6] dark:bg-blue-500/20 dark:text-[#60A5FA]">
                           {ev.preset_type === "factory_fire" ? (
                             <Flame className="h-3.5 w-3.5" />
                           ) : (
@@ -542,23 +542,23 @@ export function ScenarioLabView({
 
         {/* Right: Green Alert + 4 Pastel Sparkline KPIs + Rounded Stock Runway */}
         <div className="min-w-0 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[#BCEBD2] bg-gradient-to-r from-[#E9F9F1] to-[#F3FCF7] px-4 py-3 shadow-sm dark:border-emerald-500/30 dark:bg-emerald-950/30">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[#BCEBD2] bg-gradient-to-r from-[#E9F9F1] to-[#F3FCF7] px-4 py-3 shadow-sm dark:border-emerald-400/35 dark:from-emerald-950/80 dark:to-emerald-900/55">
             <div className="flex items-start gap-3">
               <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#16A34A] text-white">
                 <CheckCircle2 className="h-3.5 w-3.5" />
               </span>
               <div>
-                <div className="text-xs font-bold text-[var(--ink)]">
+                <div className="text-xs font-bold text-[#0F1D36] dark:text-white">
                   {liveSim.briefing_headline}
                 </div>
-                <div className="text-[11px] text-[var(--ink-muted)]">
+                <div className="text-[11px] text-[#475569] dark:text-emerald-100/85">
                   {liveSim.overlapping_events_explanation}
                 </div>
               </div>
             </div>
             <div className="flex items-center gap-2">
               {pending && (
-                <span className="rounded-full border border-[#1D5CE6] bg-[#EBF2FF] px-2.5 py-0.5 font-mono-tabular text-[11px] text-[#1D5CE6]">
+                <span className="rounded-full border border-[#1D5CE6] bg-[#EBF2FF] px-2.5 py-0.5 font-mono-tabular text-[11px] text-[#1D5CE6] dark:border-blue-400/40 dark:bg-blue-500/20 dark:text-blue-200">
                   Recalculating…
                 </span>
               )}
@@ -566,7 +566,7 @@ export function ScenarioLabView({
                 <button
                   type="button"
                   onClick={() => onInspect({ kind: "runway", runway: liveSim.product_runways[0] })}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D5CE6] hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D5CE6] hover:underline dark:text-[#60A5FA]"
                 >
                   View Details <ArrowRight className="h-3.5 w-3.5" />
                 </button>

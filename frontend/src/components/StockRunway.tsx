@@ -278,7 +278,7 @@ export function StockRunway({
         <div className="rounded-[12px] border border-[var(--border)] bg-[var(--bg)]/45 p-4 lg:col-span-5">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-bold text-[var(--ink)]">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#1D5CE6]">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#1D5CE6] dark:bg-blue-500/20 dark:text-[#60A5FA]">
                 <PieChartIcon className="h-3.5 w-3.5" />
               </span>
               <span>
@@ -426,7 +426,7 @@ export function StockRunway({
         <div className="flex flex-col rounded-[12px] border border-[var(--border)] bg-[var(--bg)]/45 p-4 lg:col-span-7">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-bold text-[var(--ink)]">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#1D5CE6]">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#1D5CE6] dark:bg-blue-500/20 dark:text-[#60A5FA]">
                 <BarChart3 className="h-3.5 w-3.5" />
               </span>
               <span>Inventory vs. Safety Stock &amp; Shortfall by SKU</span>
@@ -541,7 +541,7 @@ export function StockRunway({
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="flex items-center gap-2 text-xs font-bold text-[var(--ink)]">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#DCFCE7] text-[#15803D]">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#DCFCE7] text-[#15803D] dark:bg-emerald-500/20 dark:text-emerald-300">
                 <TrendingUp className="h-3.5 w-3.5" />
               </span>
               <span>
@@ -590,7 +590,7 @@ export function StockRunway({
               <button
                 type="button"
                 onClick={() => onSelectRunway(activeRunway)}
-                className="inline-flex items-center gap-1 rounded-[8px] border border-[#1D5CE6] bg-[#EBF2FF] px-2.5 py-1 text-[11px] font-semibold text-[#1D4ED8] hover:bg-[#DBEAFE]"
+                className="inline-flex items-center gap-1 rounded-[8px] border border-[#1D5CE6] bg-[#EBF2FF] px-2.5 py-1 text-[11px] font-semibold text-[#1D4ED8] hover:bg-[#DBEAFE] dark:border-blue-400/40 dark:bg-blue-500/20 dark:text-blue-200 dark:hover:bg-blue-500/30"
               >
                 Inspect math <ArrowUpRight className="h-3 w-3" />
               </button>

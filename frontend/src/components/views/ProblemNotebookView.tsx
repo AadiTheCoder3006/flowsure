@@ -494,8 +494,8 @@ export function ProblemNotebookView({
                 <span
                   className={`rounded-md px-2 py-0.5 font-mono-tabular text-[10px] font-semibold uppercase ${
                     user.is_demo_org
-                      ? "bg-[#E6F4F3] text-[#0E4F5C]"
-                      : "bg-[#E6F7F0] text-[#1F9D6B]"
+                      ? "bg-[#E6F4F3] text-[#0E4F5C] dark:bg-blue-500/20 dark:text-blue-200"
+                      : "bg-[#E6F7F0] text-[#1F9D6B] dark:bg-emerald-500/20 dark:text-emerald-300"
                   }`}
                 >
                   {user.is_demo_org ? "SAMPLE DATA" : "LIVE"}
@@ -763,7 +763,7 @@ export function ProblemNotebookView({
                 </div>
 
                 {syncingFileMsg && (
-                  <div className="mt-3 rounded-[8px] border border-[#B8EBD4] bg-[#E6F7F0] px-3 py-2 text-xs font-medium text-[#1F9D6B]">
+                  <div className="mt-3 rounded-[8px] border border-[#B8EBD4] bg-[#E6F7F0] px-3 py-2 text-xs font-medium text-[#1F9D6B] dark:border-emerald-500/35 dark:bg-emerald-950/45 dark:text-emerald-200">
                     {syncingFileMsg}
                   </div>
                 )}
